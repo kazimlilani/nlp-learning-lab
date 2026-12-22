@@ -1,0 +1,26 @@
+{% from 'partials/icons.html' import icon with context %}
+<nav class="module-nav" aria-label="Module navigation">
+  {% if prev_module %}
+  <a class="module-nav-link prev" href="{{ url_for(prev_module.endpoint) }}">
+    {{ icon('arrow-left') }}
+    <span><small>Previous module</small><strong>{{ '%02d'|format(prev_module.number) }} · {{ prev_module.title }}</strong></span>
+  </a>
+  {% else %}
+  <a class="module-nav-link prev" href="{{ url_for('dashboard') }}">
+    {{ icon('arrow-left') }}
+    <span><small>Back to</small><strong>Dashboard &amp; learning journey</strong></span>
+  </a>
+  {% endif %}
+  <a class="nav-ellipsis" href="{{ url_for('dashboard') }}#journey">All 10 modules</a>
+  {% if next_module %}
+  <a class="module-nav-link next" href="{{ url_for(next_module.endpoint) }}">
+    <span><small>Next module</small><strong>{{ '%02d'|format(next_module.number) }} · {{ next_module.title }}</strong></span>
+    {{ icon('arrow-right') }}
+  </a>
+  {% else %}
+  <a class="module-nav-link next" href="{{ url_for('comparison_page') }}">
+    <span><small>Keep going</small><strong>Comparison table</strong></span>
+    {{ icon('arrow-right') }}
+  </a>
+  {% endif %}
+</nav>

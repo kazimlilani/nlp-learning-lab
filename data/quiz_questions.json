@@ -1,0 +1,380 @@
+[
+  {
+    "id": "q01",
+    "topic": "one-hot",
+    "type": "multiple_choice",
+    "prompt": "A vocabulary contains 4 unique words. How many dimensions does each one-hot vector have?",
+    "options": ["1", "2", "4", "8"],
+    "answer": 2,
+    "explanation": "A one-hot vector has one position for every word in the vocabulary. With 4 unique words, each vector has 4 dimensions: one 1 and three 0s."
+  },
+  {
+    "id": "q02",
+    "topic": "one-hot",
+    "type": "concept",
+    "prompt": "For the vocabulary [apple, mango, banana, orange], which vector is the one-hot representation of 'mango'?",
+    "options": ["[1, 0, 0, 0]", "[0, 1, 0, 0]", "[0, 0, 1, 0]", "[0, 0, 0, 1]"],
+    "answer": 1,
+    "explanation": "'mango' is at index 1 (counting from 0), so its vector has a 1 in the second position and 0 everywhere else: [0, 1, 0, 0]."
+  },
+  {
+    "id": "q03",
+    "topic": "one-hot",
+    "type": "practical",
+    "prompt": "Two different words have one-hot vectors built from the same vocabulary. What is their cosine similarity?",
+    "options": ["1", "0", "-1", "It depends on how often each word appears"],
+    "answer": 1,
+    "explanation": "Different one-hot vectors never share a position containing 1, so their dot product is 0. Cosine similarity is 0 / (1 × 1) = 0: the vectors are orthogonal, no matter how related the words are."
+  },
+  {
+    "id": "q04",
+    "topic": "bag-of-words",
+    "type": "practical",
+    "prompt": "A sentence is 'I love love Pakistan.' Using CountVectorizer with the vocabulary [i, love, pakistan], what count vector is produced?",
+    "options": ["[1, 2, 1]", "[2, 1, 1]", "[1, 1, 2]", "[2, 2, 1]"],
+    "answer": 0,
+    "explanation": "Bag of Words counts occurrences: 'i' appears once, 'love' appears twice and 'pakistan' appears once, giving [1, 2, 1]."
+  },
+  {
+    "id": "q05",
+    "topic": "bag-of-words",
+    "type": "concept",
+    "prompt": "Why do 'The student wrote the essay' and 'The essay wrote the student' receive the same bag-of-words vector?",
+    "options": [
+      "CountVectorizer automatically corrects grammar",
+      "Bag of Words ignores word order and records only counts",
+      "Both sentences contain exactly the same number of verbs",
+      "Bag of Words compares cosine similarity between sentences"
+    ],
+    "answer": 1,
+    "explanation": "Bag of Words treats a sentence like a bag of tokens. Both sentences contain the same multiset of words (the ×2, student, wrote, essay), so their count vectors match even though their meanings differ."
+  },
+  {
+    "id": "q06",
+    "topic": "bag-of-words",
+    "type": "scenario",
+    "prompt": "A document-term matrix has 20 vocabulary columns. One sentence vector contains only 3 non-zero counts. How many entries in that vector are zero?",
+    "options": ["3", "17", "20", "23"],
+    "answer": 1,
+    "explanation": "Each sentence vector has one entry per vocabulary word: 20 − 3 = 17 entries are zero. This is why bag-of-words vectors are called sparse."
+  },
+  {
+    "id": "q07",
+    "topic": "sparsity",
+    "type": "concept",
+    "prompt": "Which statement best describes a sparse vector in NLP?",
+    "options": [
+      "Most of its entries are zero",
+      "All of its entries are negative",
+      "Its words are stored in alphabetical order",
+      "It always has fewer dimensions than the vocabulary size"
+    ],
+    "answer": 0,
+    "explanation": "Sparse means 'mostly empty'. A one-hot vector is extremely sparse (one 1, many 0s), and a bag-of-words vector is sparse whenever a sentence uses only a small part of the vocabulary."
+  },
+  {
+    "id": "q08",
+    "topic": "sparsity",
+    "type": "practical",
+    "prompt": "A one-hot vocabulary grows from 100 to 1,000 words. What happens to the percentage of zeros in each one-hot vector?",
+    "options": [
+      "It falls from 99% to 90%",
+      "It stays at 0%",
+      "It rises from 99% to 99.9%",
+      "It becomes exactly 50%"
+    ],
+    "answer": 2,
+    "explanation": "Each one-hot vector has 1 non-zero entry and V − 1 zeros. At V = 100 the zero share is 99/100 = 99%; at V = 1,000 it is 999/1,000 = 99.9%. Bigger vocabularies make one-hot vectors longer and even sparser."
+  },
+  {
+    "id": "q09",
+    "topic": "distributional",
+    "type": "concept",
+    "prompt": "Which sentence best expresses the distributional hypothesis?",
+    "options": [
+      "Words that appear in similar contexts tend to have similar meanings",
+      "Longer words carry more meaning than shorter words",
+      "A word's meaning is completely stored in its spelling",
+      "Word order is the only source of meaning"
+    ],
+    "answer": 0,
+    "explanation": "The distributional hypothesis says: 'You shall know a word by the company it keeps.' Words used in similar contexts are likely to have related meanings."
+  },
+  {
+    "id": "q10",
+    "topic": "distributional",
+    "type": "scenario",
+    "prompt": "In 'The doctor treats patients in the hospital', we keep only content words: [doctor, treats, patients, hospital]. Using a window of 2 content words, which words are in the context of 'doctor'?",
+    "options": [
+      "treats, patients",
+      "patients, hospital",
+      "the, treats, patients",
+      "treats, patients, in, the"
+    ],
+    "answer": 0,
+    "explanation": "After removing stop words, the content sequence is doctor → treats → patients → hospital. The two nearest content words to the right of 'doctor' are 'treats' and 'patients'; there is nothing to its left."
+  },
+  {
+    "id": "q11",
+    "topic": "distributional",
+    "type": "practical",
+    "prompt": "'Doctor' and 'nurse' both appear near the context word 'hospital' in a small corpus. What does the distributional hypothesis suggest?",
+    "options": [
+      "They must be exact synonyms",
+      "Their meanings are likely related because they occur in similar contexts",
+      "They must be antonyms",
+      "Their one-hot vectors are identical"
+    ],
+    "answer": 1,
+    "explanation": "Shared context is evidence of related meaning, not proof of identical meaning. The distributional hypothesis predicts similarity, not exact synonymy, and one shared context word is only a small amount of evidence."
+  },
+  {
+    "id": "q12",
+    "topic": "word-embeddings",
+    "type": "concept",
+    "prompt": "What is the main advantage of a 50-dimensional word embedding over a 50,000-dimensional one-hot vector?",
+    "options": [
+      "It is always easier for humans to read",
+      "It stores every word with exactly one 1 and many 0s",
+      "It is dense and can encode similarity relationships learned from context",
+      "It does not depend on any training data"
+    ],
+    "answer": 2,
+    "explanation": "Word embeddings are dense, low-dimensional vectors learned from data. Words used in similar contexts receive similar vectors, so distances and angles carry meaning — unlike one-hot vectors, where every pair of different words is equally far apart."
+  },
+  {
+    "id": "q13",
+    "topic": "word-embeddings",
+    "type": "true_false",
+    "prompt": "True or False: In a trained word embedding, each dimension usually has a fixed, human-readable label such as 'royalty = dimension 7'.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "explanation": "This is false. Embedding dimensions are learned latent features without fixed human labels. The model learns directions that help its training objective; we interpret the geometry, not a pre-assigned meaning for each dimension."
+  },
+  {
+    "id": "q14",
+    "topic": "cbow",
+    "type": "concept",
+    "prompt": "In the CBOW (Continuous Bag of Words) Word2Vec architecture, what is given as input and what is predicted?",
+    "options": [
+      "The target word is input; surrounding context words are predicted",
+      "Surrounding context words are input; the target word is predicted",
+      "Sentence length is input; the next sentence is predicted",
+      "A WordNet definition is input; the part of speech is predicted"
+    ],
+    "answer": 1,
+    "explanation": "CBOW takes the surrounding context words, combines them, and predicts the missing target (centre) word. It is like filling in a blank: 'The cat is drinking ___' → milk."
+  },
+  {
+    "id": "q15",
+    "topic": "cbow",
+    "type": "scenario",
+    "prompt": "A CBOW training example uses the context words The, cat, is, drinking. Which word is the target?",
+    "options": ["The", "cat", "drinking", "milk"],
+    "answer": 3,
+    "explanation": "In the sentence 'The cat is drinking milk', CBOW uses the surrounding words The, cat, is, drinking as input and tries to predict the target word 'milk'."
+  },
+  {
+    "id": "q16",
+    "topic": "skip-gram",
+    "type": "concept",
+    "prompt": "Which Word2Vec architecture predicts surrounding context words from a single target word?",
+    "options": ["CBOW", "Skip-Gram", "GloVe", "CountVectorizer"],
+    "answer": 1,
+    "explanation": "Skip-Gram does the opposite of CBOW: it takes one target word as input and predicts the words likely to appear in its context. For example, target 'doctor' → predicts 'hospital', 'patients', 'medicine'."
+  },
+  {
+    "id": "q17",
+    "topic": "skip-gram",
+    "type": "scenario",
+    "prompt": "If the input word for Skip-Gram is 'doctor', which set looks most like its prediction targets?",
+    "options": [
+      "hospital, patients, medicine, treatment",
+      "doctor only",
+      "the, in, is, and",
+      "a one-hot vector of length 50,000"
+    ],
+    "answer": 0,
+    "explanation": "Skip-Gram predicts context words that tend to appear near the input word. For 'doctor', plausible context targets include hospital, patients, medicine and treatment. (The model learns from actual corpus co-occurrences, so the real candidates depend on the training text.)"
+  },
+  {
+    "id": "q18",
+    "topic": "glove",
+    "type": "concept",
+    "prompt": "What does the 'global' in GloVe (Global Vectors) refer to?",
+    "options": [
+      "It only works with global languages",
+      "It uses aggregated word–word co-occurrence statistics from across the whole corpus",
+      "It predicts one global label for every sentence",
+      "It ignores local context windows completely"
+    ],
+    "answer": 1,
+    "explanation": "GloVe uses global co-occurrence counts: how often pairs of words appear within a context window across the entire corpus. It factorizes weighted log co-occurrence statistics to learn dense word vectors."
+  },
+  {
+    "id": "q19",
+    "topic": "glove",
+    "type": "practical",
+    "prompt": "Sentences: 'I like apple juice.' and 'I drink apple juice.' Using a symmetric window of 1, what count goes in the co-occurrence matrix cell (juice, apple)?",
+    "options": ["1", "2", "3", "4"],
+    "answer": 1,
+    "explanation": "In each sentence, 'apple' is the immediate left neighbour of 'juice', so the pair contributes 1 to (juice, apple) and 1 to (apple, juice). Across the two sentences, the cell (juice, apple) holds 2."
+  },
+  {
+    "id": "q20",
+    "topic": "glove",
+    "type": "true_false",
+    "prompt": "True or False: A co-occurrence count matrix built from four classroom sentences is the same thing as a fully trained GloVe embedding model.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "explanation": "This is false. A small count matrix is a teaching demonstration of co-occurrence statistics. Real GloVe embeddings are dense vectors learned by an optimisation algorithm from weighted log co-occurrence statistics over a very large corpus."
+  },
+  {
+    "id": "q21",
+    "topic": "analogy",
+    "type": "concept",
+    "prompt": "Which vector equation matches the analogy 'king is to queen as man is to woman'?",
+    "options": [
+      "king + man − woman ≈ queen",
+      "king − man + woman ≈ queen",
+      "king + queen ≈ man + woman",
+      "king − queen + man ≈ woman"
+    ],
+    "answer": 1,
+    "explanation": "The classic analogy is king − man + woman ≈ queen: subtract the 'man' direction, add the 'woman' direction, and look for the nearest word vector. The result is approximate and depends on the training corpus."
+  },
+  {
+    "id": "q22",
+    "topic": "analogy",
+    "type": "practical",
+    "prompt": "For king − man + woman, a GloVe model returns queen first, then throne, prince and daughter. What is the most reasonable conclusion?",
+    "options": [
+      "The model has logically proved that queens are female kings",
+      "Analogy results are approximate and corpus-dependent, so the top result should be interpreted critically",
+      "Every result after the first one is impossible and should be deleted",
+      "The model is broken unless all five results are exact synonyms of queen"
+    ],
+    "answer": 1,
+    "explanation": "Vector arithmetic finds the nearest vector to a combined direction; it is a geometric approximation, not a logical proof. The result depends on the corpus and can reproduce stereotypes or produce loosely related neighbours."
+  },
+  {
+    "id": "q23",
+    "topic": "bias",
+    "type": "concept",
+    "prompt": "Where do gender and occupational biases in pretrained word embeddings mainly come from?",
+    "options": [
+      "Random typing errors made by the person calling the API",
+      "Patterns and imbalances in the training text and how the training objective captures them",
+      "The cosine similarity formula itself",
+      "The vectors having exactly 50 dimensions"
+    ],
+    "answer": 1,
+    "explanation": "Embeddings learn statistical patterns from their training text. If a corpus associates certain jobs with certain genders more often, or under-represents some groups, the learned vectors can reproduce and amplify those patterns."
+  },
+  {
+    "id": "q24",
+    "topic": "bias",
+    "type": "scenario",
+    "prompt": "A training corpus mostly contains sentences like 'he is a doctor' and 'she is a nurse'. What bias risk could a learned embedding pick up?",
+    "options": [
+      "It may associate 'doctor' more with men and 'nurse' more with women",
+      "It will have no gender associations at all",
+      "It will delete the words doctor and nurse from the vocabulary",
+      "It guarantees perfect fairness because the sentences are grammatical"
+    ],
+    "answer": 0,
+    "explanation": "Because the corpus repeatedly pairs men with doctors and women with nurses, the model's vectors can pick up those statistical associations. That is a data-driven bias risk, not evidence about real people."
+  },
+  {
+    "id": "q25",
+    "topic": "bias",
+    "type": "practical",
+    "prompt": "Which is the best first step when evaluating a word embedding model for bias?",
+    "options": [
+      "Assume it is fair because it was trained on Wikipedia",
+      "Measure associations between group words and occupations, inspect the training corpus, and involve affected communities in defining harms",
+      "Remove all vowels from the vocabulary",
+      "Raise the similarity scores manually until they look balanced"
+    ],
+    "answer": 1,
+    "explanation": "Fairness evaluation combines measurement (for example, comparing profession similarities to gender words), corpus inspection, and input from the people affected. Bias cannot be ruled out just because the source looks neutral."
+  },
+  {
+    "id": "q26",
+    "topic": "wordnet",
+    "type": "concept",
+    "prompt": "In WordNet, if 'car' is a hyponym of 'motor vehicle', what is 'motor vehicle' to 'car'?",
+    "options": ["A synonym", "A hypernym (broader category)", "An antonym", "A homonym"],
+    "answer": 1,
+    "explanation": "Hyponym means 'a kind of': a car is a kind of motor vehicle. The broader category is the hypernym. So motor vehicle is the hypernym of car, and car is a hyponym of motor vehicle."
+  },
+  {
+    "id": "q27",
+    "topic": "wordnet",
+    "type": "true_false",
+    "prompt": "True or False: WordNet relations such as hypernyms and antonyms are learned automatically from co-occurrence counts, just like Word2Vec vectors.",
+    "options": ["True", "False"],
+    "answer": 1,
+    "explanation": "This is false. WordNet is a manually curated lexical database: lexicographers organised words into synsets and linked them with relations. Word2Vec and GloVe, by contrast, learn vectors statistically from large corpora."
+  },
+  {
+    "id": "q28",
+    "topic": "similarity",
+    "type": "concept",
+    "prompt": "Which formula defines cosine similarity between vectors A and B?",
+    "options": [
+      "(A × B) / (||A|| + ||B||)",
+      "(A · B) / (||A|| × ||B||)",
+      "||A − B||²",
+      "(A · B) × (||A|| × ||B||)"
+    ],
+    "answer": 1,
+    "explanation": "Cosine similarity is the dot product of A and B divided by the product of their lengths (L2 norms): (A · B) / (||A|| × ||B||). It measures the angle between vectors and ignores their magnitude."
+  },
+  {
+    "id": "q29",
+    "topic": "similarity",
+    "type": "practical",
+    "prompt": "Two word vectors point in exactly the same direction, but one is twice as long as the other. What is their cosine similarity?",
+    "options": ["0", "0.5", "1", "2"],
+    "answer": 2,
+    "explanation": "Cosine similarity depends only on direction, not length. Parallel vectors have cosine similarity 1 (cos 0° = 1), even if one vector is longer."
+  },
+  {
+    "id": "q30",
+    "topic": "knn",
+    "type": "concept",
+    "prompt": "What is the main difference between nearest-neighbour word similarity and k-NN classification?",
+    "options": [
+      "Word similarity ranks unlabelled words by vector closeness; k-NN classifies a new item by a vote among labelled training examples",
+      "They are exactly the same algorithm with different names",
+      "k-NN classification does not use any distance measure",
+      "Word similarity always needs class labels, while k-NN does not"
+    ],
+    "answer": 0,
+    "explanation": "Nearest-neighbour similarity search ranks items by distance (for example, finding words closest to 'doctor'); it needs no labels. k-NN classification is supervised: it looks at the k closest labelled training points and takes a majority vote to predict a class."
+  },
+  {
+    "id": "q31",
+    "topic": "knn",
+    "type": "scenario",
+    "prompt": "A query point has five nearest labelled examples: 3 are Sports and 2 are Finance. With k = 5, what does standard majority-vote k-NN predict?",
+    "options": ["Sports", "Finance", "A tie", "It cannot be determined from the labels"],
+    "answer": 0,
+    "explanation": "With k = 5, the five nearest neighbours vote: Sports gets 3 votes and Finance gets 2. The majority class is Sports, so k-NN predicts Sports."
+  },
+  {
+    "id": "q32",
+    "topic": "comparison",
+    "type": "practical",
+    "prompt": "You need dense vectors that capture word similarity from a huge unlabelled corpus, with no dictionary definitions available. Which approach fits best?",
+    "options": [
+      "One-hot encoding",
+      "Word2Vec or GloVe embeddings",
+      "WordNet only",
+      "Sorting the vocabulary alphabetically"
+    ],
+    "answer": 1,
+    "explanation": "Word2Vec and GloVe learn dense vectors from unlabelled text by exploiting context and co-occurrence statistics. One-hot vectors carry no similarity information, and WordNet is a curated dictionary that must be built by hand."
+  }
+]

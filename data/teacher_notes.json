@@ -1,0 +1,460 @@
+{
+  "overview": {
+    "title": "Week 11 — Words Have Meaning",
+    "subtitle": "Instructor guide for Part C: From Meaning to Context to Large Language Models",
+    "big_picture": "This week students build a bridge from counting words to representing meaning. They begin with sparse, human-designed encodings (one-hot and bag-of-words), discover the distributional hypothesis, then examine how Word2Vec and GloVe learn dense vectors from context and co-occurrence. They finish by using embeddings critically: analogy arithmetic, bias, WordNet as curated knowledge, and cosine similarity versus k-NN classification. The big idea to return to all week: meaning can be represented as geometry, but every representation has assumptions, limitations, and consequences.",
+    "audience": "Undergraduate university students in computing, data science, AI, linguistics, or a general AI literacy course. No prior NLP experience is assumed.",
+    "duration": "90 minutes (can be split into two 75-minute sessions)",
+    "prerequisites": [
+      "Basic Python syntax (lists, loops, functions) is helpful but not required to use the demos.",
+      "Everyday idea of vectors as lists of numbers; dot product and similarity are explained in-class.",
+      "No prior machine learning, no API keys, and no account required."
+    ],
+    "lesson_plan": [
+      {"time": "0–5 min", "segment": "Hook & objectives", "detail": "Ask: 'How could a computer know that mango and apple are more alike than mango and bicycle?' Show the Week 11 journey and today's guiding question."},
+      {"time": "5–13 min", "segment": "One-Hot Encoding", "detail": "Run the 4-word demo, then type extra words and let students predict how vector length and sparsity change."},
+      {"time": "13–22 min", "segment": "Bag of Words", "detail": "Run the Pakistan/Karachi/NLP example. Ask why the two sentence orders would give the same vector, then open the sparse notation view."},
+      {"time": "22–30 min", "segment": "Distributional Hypothesis", "detail": "Explore Doctor, Nurse, and Teacher in the sample sentences. Connect shared contexts (hospital, works, school) to the phrase 'you shall know a word by the company it keeps'."},
+      {"time": "30–38 min", "segment": "Word Embeddings", "detail": "Show the clearly labelled 2D illustration, then load GloVe and inspect the 50-dimensional vector for a familiar word such as student or mango."},
+      {"time": "38–48 min", "segment": "Word2Vec", "detail": "Switch between CBOW and Skip-Gram diagrams. Train the tiny sample corpus and compare the architecture output; stress that tiny-corpus scores are for intuition, not production."},
+      {"time": "48–52 min", "segment": "Short break", "detail": "Optional stretch break before the second half."},
+      {"time": "52–60 min", "segment": "GloVe", "detail": "Build the 4-sentence co-occurrence matrix. Highlight how apple and mango share co-occurrence rows even though they never appear together. Then run the pretrained comparison."},
+      {"time": "60–66 min", "segment": "Analogy Reasoning", "detail": "Run king − man + woman. Show all five neighbours, not only the first, and discuss approximation and corpus dependence."},
+      {"time": "66–73 min", "segment": "Bias in Embeddings", "detail": "Use the illustrative association cards, clearly marked as illustrations, then measure real profession similarities to man/woman in GloVe. Discuss fairness and mitigation."},
+      {"time": "73–79 min", "segment": "WordNet", "detail": "Look up car and then hot. Compare curated synsets/hypernyms/antonyms with statistically learned embeddings."},
+      {"time": "79–86 min", "segment": "Nearest Neighbours & k-NN", "detail": "Find neighbours of doctor, compare doctor with nurse, then move the query point in the 2-D k-NN playground to show how k changes predictions."},
+      {"time": "86–90 min", "segment": "Synthesis & exit ticket", "detail": "Use the comparison table, assign the quiz or a short exit ticket: 'Explain the difference between one-hot and GloVe in two sentences.'"}
+    ],
+    "materials": [
+      "Flask app running locally at http://127.0.0.1:5000 (run `python app.py`).",
+      "Projector or large display for Teacher Mode and Presentation Mode.",
+      "Optional: students open the dashboard on their own laptops for the practical lab.",
+      "No accounts, no paid APIs, and no API keys are needed. First-time GloVe loading needs the model cached or an internet connection."
+    ],
+    "assessment": [
+      "Formative: predict-then-check questions during each demo (examples are in every module's notes below).",
+      "Formative: illustrative association cards and discussion prompts in the Bias module.",
+      "Summative: the 20-question randomised quiz (drawn from a 32-question bank; every topic is covered).",
+      "Applied: the Practical Lab checklist — apply a corpus, generate count vectors, explore contexts, build co-occurrence, load embeddings, find similar words, run an analogy, and compare two words.",
+      "Exit ticket: ask students to pick two representations from the comparison table and explain one advantage and one limitation of each."
+    ],
+    "teaching_principles": [
+      "Predict before you click: ask students to commit to an answer before running a demo.",
+      "Separate 'what the model measured' from 'what a teacher illustrated'. The interface labels every real pretrained result; keep that distinction alive in discussion.",
+      "Treat tiny classroom corpora as microscopes, not products: high or strange similarity scores on a 47-line corpus are evidence of limited data.",
+      "Return to the central question: what does the representation keep, and what does it throw away?"
+    ]
+  },
+  "modules": [
+    {
+      "id": "one-hot",
+      "number": 1,
+      "title": "One-Hot Encoding",
+      "icon": "grid",
+      "accent": "amber",
+      "duration": "8 min",
+      "big_idea": "A one-hot vector gives each word a unique identity badge, but it knows nothing about meaning.",
+      "objective": "Students can build a one-hot vocabulary, state the vector length, explain sparsity, and show why two different words have zero similarity.",
+      "definition": "One-hot encoding represents a word as a vector of length V (the vocabulary size) containing exactly one 1 at the word's index and 0 in every other position.",
+      "steps": [
+        {"title": "Build the vocabulary", "detail": "List the unique words and give each one an index. With apple, mango, banana and orange, the vocabulary size V is 4."},
+        {"title": "Create one vector per word", "detail": "Each word gets a vector of length V, filled with zeros except for a single 1 at its own index."},
+        {"title": "Read the geometry", "detail": "Every pair of different one-hot vectors is orthogonal: their dot product is 0 and their cosine similarity is 0."},
+        {"title": "Notice the cost", "detail": "As V grows, vectors get longer and emptier. At V = 1000, 99.9% of every one-hot vector is zero, yet no similarity information appears."}
+      ],
+      "classroom_example": {
+        "title": "The fruit vocabulary",
+        "body": "Enter Apple, Mango, Banana, Orange. Ask students to predict vector length before running. Then add 'Pomegranate' and ask what changes: the dimension rises to 5 and every existing vector gets a new zero.",
+        "board": "Vocabulary: [apple, mango, banana, orange]\napple  = [1, 0, 0, 0]\nmango  = [0, 1, 0, 0]\nbanana = [0, 0, 1, 0]\norange = [0, 0, 0, 1]"
+      },
+      "questions": [
+        {"q": "If our vocabulary has 4 words, how long is each vector and how many zeros does it contain?", "a": "Length 4; each vector has one 1 and three 0s."},
+        {"q": "What is the cosine similarity between the one-hot vectors for apple and mango? What about apple and bicycle if bicycle is added?", "a": "Both are 0. Every pair of different one-hot vectors is orthogonal, so the representation cannot tell 'related' from 'unrelated'."},
+        {"q": "What happens to every vector when we add one new word to the vocabulary?", "a": "Every vector gets one extra zero and the dimension grows by 1. The whole vocabulary must share the same index scheme."}
+      ],
+      "misconceptions": [
+        {"myth": "One-hot vectors capture similarity because similar words get similar vectors.", "reality": "No. All distinct words are equally far apart; only identity is encoded. Semantic similarity needs distributional information."},
+        {"myth": "A one-hot vector with more 1s would carry more meaning.", "reality": "A valid one-hot vector has exactly one 1. More 1s would be a different encoding (multi-hot or binary bag-of-words)."}
+      ],
+      "discussion": [
+        "One-hot encoding is still used for categorical inputs such as product categories or days of the week. When is identity-only encoding exactly what we want?"
+      ],
+      "bonus": {
+        "q": "With a vocabulary of 10,000 words, how many numbers are needed to store one-hot vectors for all words, and how many of those numbers are zero?",
+        "a": "10,000 × 10,000 = 100,000,000 numbers. Exactly 10,000 are 1 (one per vector) and 99,990,000 are zero — a 99.99% zero matrix."
+      },
+      "teaching_tip": "Do the first prediction by hand with 3 words before opening the app. Students remember the rule better after computing one vector themselves.",
+      "key_takeaway": "One-hot encoding solves identity, not meaning. It is the baseline every later representation improves upon."
+    },
+    {
+      "id": "bag-of-words",
+      "number": 2,
+      "title": "Bag of Words",
+      "icon": "rows",
+      "accent": "orange",
+      "duration": "9 min",
+      "big_idea": "A bag-of-words vector counts which words appear in a document — and deliberately forgets their order.",
+      "objective": "Students can read a document-term matrix, compute a sentence's count vector, explain sparsity, and state what bag-of-words loses.",
+      "definition": "Bag of Words (BoW) represents a document as a vector of word counts over a fixed vocabulary. The multiset of words is kept; word order and grammar are discarded.",
+      "steps": [
+        {"title": "Extract the vocabulary", "detail": "CountVectorizer lower-cases the sentences and builds a sorted list of unique terms across all documents."},
+        {"title": "Count each term per document", "detail": "For every sentence, count how many times each vocabulary term occurs. Zeros are recorded for terms that do not appear."},
+        {"title": "Assemble the document-term matrix", "detail": "Rows are documents and columns are terms. Each cell is a count. In scikit-learn this matrix is stored as a scipy.sparse matrix."},
+        {"title": "Read the sparsity", "detail": "With 3 sentences and 6 terms, most cells are zero. Sparse storage avoids keeping all those zeros in memory."}
+      ],
+      "classroom_example": {
+        "title": "Three sentences about Pakistan and learning",
+        "body": "Sentences: 'I love Pakistan.', 'I love Karachi.', 'I love learning NLP.' Ask students to find the vocabulary before running. The terms are i, karachi, learning, love, nlp, pakistan. Then ask why the matrix is 3 × 6 and why 'love' has count 3.",
+        "board": "Vocabulary: [i, karachi, learning, love, nlp, pakistan]\nS1: [1, 0, 0, 1, 0, 1]   (I love Pakistan.)\nS2: [1, 1, 0, 1, 0, 0]   (I love Karachi.)\nS3: [1, 0, 1, 1, 1, 0]   (I love learning NLP.)"
+      },
+      "questions": [
+        {"q": "Which cells in this matrix are non-zero, and why are most cells zero?", "a": "Each sentence contains only a few of the six vocabulary words, so columns for words that were not used stay zero. This is sparsity."},
+        {"q": "What would change if we reversed the word order of 'I love Pakistan' to 'Pakistan love I'?", "a": "Nothing in the count vector changes: the counts are still one each of i, love and pakistan. BoW ignores word order."},
+        {"q": "How could BoW tell that 'car' and 'automobile' are related?", "a": "It cannot, directly. To BoW they are different columns. It could only notice they appear in similar documents if we add documents, and even then it treats them as separate terms."}
+      ],
+      "misconceptions": [
+        {"myth": "Bag of Words understands the meaning of a sentence.", "reality": "It records counts only. 'The dog bit the man' and 'The man bit the dog' get identical vectors despite different meanings."},
+        {"myth": "Zero entries mean missing data or errors.", "reality": "Zeros simply mean that the term from the vocabulary does not occur in that document. They are meaningful structure, not mistakes."},
+        {"myth": "Bag of Words and TF-IDF are the same.", "reality": "CountVectorizer uses raw counts. TF-IDF re-weights counts by how rare a term is across documents — a next step beyond this week."}
+      ],
+      "discussion": [
+        "For which tasks might ignoring word order be acceptable (spam detection, keyword search), and when would it be dangerous (sentiment: 'not good' vs 'good')?"
+      ],
+      "bonus": {
+        "q": "A matrix has 40 documents and a 500-word vocabulary. How many cells are in the matrix, and if 3,200 cells are non-zero, what percentage is sparse?",
+        "a": "40 × 500 = 20,000 cells. 3,200 non-zero means 16,800 zeros, so 16,800 / 20,000 = 84% sparse."
+      },
+      "teaching_tip": "Ask students to predict the vocabulary size for the three sentences before clicking. The surprise that 'I' is included (single-letter tokens are kept) is a good chance to discuss preprocessing choices.",
+      "key_takeaway": "BoW turns documents into counts and enables simple classification, but it is sparse, high-dimensional, ignores order, and has no built-in notion of similarity between different words."
+    },
+    {
+      "id": "distributional",
+      "number": 3,
+      "title": "Distributional Hypothesis",
+      "icon": "network",
+      "accent": "sky",
+      "duration": "8 min",
+      "big_idea": "Words that appear in similar contexts tend to have similar meanings.",
+      "objective": "Students can explain the distributional hypothesis, compute context words for a target, and interpret shared contexts.",
+      "definition": "The distributional hypothesis states that words occurring in similar linguistic contexts have similar meanings: 'You shall know a word by the company it keeps' (J. R. Firth, 1957).",
+      "steps": [
+        {"title": "Choose a target word", "detail": "Pick a content word to investigate, for example doctor, nurse or teacher."},
+        {"title": "Define a context window", "detail": "Look a fixed number of content words to the left and right of each occurrence. We remove common stop words such as the, in and is first."},
+        {"title": "Count the company", "detail": "Collect every context word around every occurrence of the target. For doctor in the sample corpus, patients appears twice and hospital once."},
+        {"title": "Compare context profiles", "detail": "Represent each word by its context counts and compute cosine similarity. Words with overlapping context profiles (doctor and nurse both near hospital) are distributionally similar."}
+      ],
+      "classroom_example": {
+        "title": "Doctor, nurse and teacher",
+        "body": "Run the five sample sentences for doctor, then switch to nurse and teacher without changing the sentences. Ask: which words share a context? Nurse and teacher share 'works'; doctor and nurse share 'hospital'. Discuss why shared contexts are evidence of related meaning, not proof of identical meaning.",
+        "board": "The doctor treats patients in the hospital.   -> doctor: treats, patients, hospital\nDoctor, window 3, content words only."
+      },
+      "questions": [
+        {"q": "Why do we remove stop words before measuring context in this module?", "a": "Words like the, in and is appear almost everywhere and add noise. Removing them lets content words such as patients and hospital stand out. It is a design choice, not the only valid approach."},
+        {"q": "Doctor and nurse share the context 'hospital'. What does that tell us, and what does it not tell us?", "a": "It tells us their contexts overlap, so their meanings are related. It does not tell us they mean the same thing; doctor and nurse are related roles, not synonyms."},
+        {"q": "What happens to the context words if you make the window smaller, say from 3 to 1?", "a": "Each occurrence has fewer context words, so profiles become sparser and fewer words share contexts. The choice of window affects the evidence."}
+      ],
+      "misconceptions": [
+        {"myth": "The distributional hypothesis says words with similar contexts are exact synonyms.", "reality": "It predicts relatedness or similarity. Synonyms, antonyms and siblings (doctor/nurse) can all appear in similar contexts. Distributional similarity is graded, not a synonym verdict."},
+        {"myth": "Words that appear together always have similar meanings.", "reality": "Co-occurrence and similarity are different. 'Apple' and 'mango' may never appear together yet share contexts like 'juice' and 'sweet'. Conversely, 'hot' and 'cold' appear together but are opposites."}
+      ],
+      "discussion": [
+        "Can you think of two words in Pakistani English or Urdu that appear in similar contexts but are not synonyms? What would a context-based system get wrong?"
+      ],
+      "bonus": {
+        "q": "In the sample sentences with a content-word window of 3, which words share the context 'patients'?",
+        "a": "Doctor (both doctor sentences include patients) and nurse ('The nurse cares for the patients') share 'patients'. This is further evidence that doctor and nurse have overlapping contexts."
+      },
+      "teaching_tip": "Write the quotation 'You shall know a word by the company it keeps' on the board at the start and refer back to it with each target word.",
+      "key_takeaway": "The distributional hypothesis is the conceptual engine behind embeddings: context becomes evidence for meaning, and context profiles can be compared mathematically."
+    },
+    {
+      "id": "embeddings",
+      "number": 4,
+      "title": "Word Embeddings",
+      "icon": "layers",
+      "accent": "indigo",
+      "duration": "8 min",
+      "big_idea": "Embeddings turn words into dense, learned vectors whose geometry reflects how words are used.",
+      "objective": "Students can explain why embeddings are needed, distinguish hand-crafted illustrations from pretrained vectors, and inspect a 50-dimensional GloVe vector.",
+      "definition": "A word embedding is a dense, relatively low-dimensional vector learned from data so that words used in similar contexts receive similar vectors. In GloVe a word is represented by 50 numbers in this lab; real systems often use 100–300 or more.",
+      "steps": [
+        {"title": "Start from the problem", "detail": "One-hot and BoW vectors are huge, sparse, and carry no similarity. We want compact vectors where distance and direction mean something."},
+        {"title": "Learn from context", "detail": "Training algorithms adjust each word's vector so words that appear in similar contexts end up close together in vector space."},
+        {"title": "Inspect the geometry", "detail": "The 2-D illustration shows hand-chosen coordinates so you can see 'king − man + woman = queen'. Real embeddings live in 50 or more dimensions."},
+        {"title": "Look at real numbers", "detail": "Load GloVe and inspect a word's 50 learned values. The individual dimensions do not have fixed human labels; the useful information is in the pattern and distances."}
+      ],
+      "classroom_example": {
+        "title": "From two hand-chosen dimensions to 50 learned dimensions",
+        "body": "Show the 2-D illustration first and ask what the axes mean: they are hand-chosen by a teacher. Then load GloVe and inspect 'student'. Compare the readable 2-D example with 50 numbers that have no fixed labels. Emphasise the badge: illustrative vs measured from pretrained GloVe.",
+        "board": "Illustrative 2-D (NOT trained):\nman = [1.0, 2.0], woman = [3.0, 2.0]\nking = [1.0, 4.5], queen = [3.0, 4.5]\nking - man + woman = [3.0, 4.5] = queen\n\nReal GloVe: glove-wiki-gigaword-50 -> 50 dimensions, 400,000 words"
+      },
+      "questions": [
+        {"q": "Why are word embeddings usually called 'dense' vectors?", "a": "Nearly every entry is a non-zero learned number, unlike one-hot or bag-of-words vectors where most entries are zero."},
+        {"q": "What does a dimension such as 'dimension 17 of 50' mean in GloVe?", "a": "It is a learned latent value, not a named human concept. The model discovered whatever patterns in that direction help it fit co-occurrence statistics."},
+        {"q": "Why must we label the 2-D diagram as an educational example?", "a": "Because the coordinates were chosen by a teacher, not learned from data. Presenting them as trained embeddings would mislead students about how embeddings are produced."}
+      ],
+      "misconceptions": [
+        {"myth": "Each embedding dimension has a fixed meaning such as 'gender' or 'royalty'.", "reality": "Dimensions are learned latent features without fixed labels. We can sometimes find interpretable directions in the space, but individual axes are not pre-assigned concepts."},
+        {"myth": "Embeddings are dictionaries that store the definition of a word.", "reality": "They store geometry learned from usage patterns. They do not contain explicit definitions, and they can blend multiple senses of a word into one vector."},
+        {"myth": "The 2-D classroom picture is what GloVe computes.", "reality": "The 2-D picture is an illustrative teaching aid. GloVe computes 50-dimensional vectors here and does not use hand-chosen axes."}
+      ],
+      "discussion": [
+        "If an embedding is learned only from text, what kinds of meaning might it miss that a human dictionary would include?"
+      ],
+      "bonus": {
+        "q": "Why is a fixed 50-dimensional vector able to represent all 400,000 words of GloVe, while one-hot encoding would need 400,000 dimensions per word?",
+        "a": "One-hot encoding reserves an independent axis for every word, so length equals vocabulary size. Embeddings learn to share a small set of dense dimensions across words, arranging them by usage patterns. The trade-off is compression and generalisation instead of exact identity."
+      },
+      "teaching_tip": "Make the two badges visible on the projector: 'Educational example' and 'Measured from pretrained GloVe'. Ask students which one they are looking at before discussing any numbers.",
+      "key_takeaway": "Embeddings solve the sparsity and similarity problems of one-hot/BoW by learning compact vectors from context, but they remain statistical artefacts of their training data."
+    },
+    {
+      "id": "word2vec",
+      "number": 5,
+      "title": "Word2Vec",
+      "icon": "cpu",
+      "accent": "violet",
+      "duration": "10 min",
+      "big_idea": "Word2Vec learns word vectors as a side effect of learning to predict words from other words.",
+      "objective": "Students can distinguish CBOW from Skip-Gram, identify inputs and targets in an example, and explain why tiny training corpora give noisy similarities.",
+      "definition": "Word2Vec is a family of shallow neural models that learn dense word vectors by predicting words in a sliding context window. CBOW predicts a target word from its context; Skip-Gram predicts context words from a target word.",
+      "steps": [
+        {"title": "Slide a window through text", "detail": "In 'The cat is drinking milk', take the context words The, cat, is, drinking and the target milk (window 4 around the target)."},
+        {"title": "CBOW: context → target", "detail": "Average (or sum) the context vectors, pass them through a small projection, and predict the missing centre word. Many words in, one word out."},
+        {"title": "Skip-Gram: target → context", "detail": "Start with the centre word (for example Doctor) and predict each context word around it. One word in, many predictions out."},
+        {"title": "Train and inspect", "detail": "Gensim turns each word into a dense vector during training. After training, similar words are those whose vectors end up close. Tiny corpora produce noisy, sometimes unstable similarity scores."}
+      ],
+      "classroom_example": {
+        "title": "The cat and the doctor",
+        "body": "Show the CBOW diagram for 'The cat is drinking milk': context words The, cat, is, drinking predict milk. Switch to Skip-Gram and use target Doctor to predict Hospital, Patients, Medicine, Treatment. Then train the editable classroom corpus with both architectures and compare the neighbours of doctor.",
+        "board": "CBOW:     The, cat, is, drinking  ->  [projection]  ->  milk\nSkip-Gram: Doctor  ->  [projection]  ->  Hospital, Patients, Medicine, Treatment"
+      },
+      "questions": [
+        {"q": "In CBOW, which side is the input and which side is the prediction?", "a": "The surrounding context words are the input; the missing target word is the prediction. 'Many in, one out'."},
+        {"q": "If the target word is 'doctor', write the Skip-Gram task.", "a": "The input is the single target 'doctor'; the model predicts context words likely to appear nearby, such as hospital, patients, medicine and treatment."},
+        {"q": "Our tiny corpus gives doctor → teacher with a similarity of 0.97. Should we conclude that doctor and teacher are almost synonyms?", "a": "No. With only 47 short sentences, the model has very little data and both words appear in similar sentence templates. The score reflects this small corpus, not general English. Real models train on billions of words."}
+      ],
+      "misconceptions": [
+        {"myth": "CBOW and Skip-Gram are the same architecture with different names.", "reality": "They reverse the prediction direction. CBOW predicts one target from many context words; Skip-Gram predicts many context words from one target. They also behave differently on small and rare-word data."},
+        {"myth": "Word2Vec stores human-written definitions inside the vectors.", "reality": "The vectors are learned weights from a prediction task. Meaning is an emergent geometric property of co-occurrence, not stored text definitions."},
+        {"myth": "A high similarity score from a tiny classroom model is a reliable fact about English.", "reality": "Similarity quality depends heavily on corpus size and training settings. Tiny corpora are for understanding the mechanism."}
+      ],
+      "discussion": [
+        "Why might Skip-Gram be preferred for rare words, while CBOW trains faster on frequent words? (Hint: how many prediction tasks does each word create?)"
+      ],
+      "bonus": {
+        "q": "In Skip-Gram with a window of 2, how many prediction tasks does the target word 'doctor' create in the sentence 'The doctor treats patients'?",
+        "a": "The context within 2 words each side is The, treats, patients (three words). Each context word becomes one prediction task for input 'doctor', so there are 3 tasks."
+      },
+      "teaching_tip": "Ask students to physically gesture the two directions: hands together toward one word for CBOW, hands spreading outward from one word for Skip-Gram.",
+      "key_takeaway": "Word2Vec learns vectors through prediction. CBOW goes from context to target; Skip-Gram goes from target to context. Training data size and quality shape the result."
+    },
+    {
+      "id": "glove",
+      "number": 6,
+      "title": "GloVe",
+      "icon": "globe",
+      "accent": "teal",
+      "duration": "8 min",
+      "big_idea": "GloVe starts from global word–word co-occurrence counts and learns dense vectors that fit those statistics.",
+      "objective": "Students can build and read a co-occurrence matrix, explain what 'global' means, and distinguish a count matrix from trained embeddings.",
+      "definition": "GloVe (Global Vectors for Word Representation) is an unsupervised learning algorithm that learns dense word vectors by fitting weighted log co-occurrence statistics computed across an entire corpus.",
+      "steps": [
+        {"title": "Choose a window and count", "detail": "For every occurrence of a word, look at words within a window on each side and count co-occurrences in a symmetric word × word matrix."},
+        {"title": "Read direct co-occurrence", "detail": "In 'I like apple juice' and 'I drink apple juice' with window 2, apple and juice co-occur in every sentence, so their matrix cell grows."},
+        {"title": "Compare rows", "detail": "Apple and mango never appear in the same sentence in the sample, yet their rows are identical: both co-occur with juice, like, drink and i. Similar rows suggest similar usage."},
+        {"title": "Connect to real GloVe", "detail": "GloVe does not use the raw count table as the final vector. It learns dense vectors whose dot products approximate weighted log co-occurrence counts. Use the pretrained panel to compare real vectors."}
+      ],
+      "classroom_example": {
+        "title": "Apple, mango, drink and juice",
+        "body": "Run the four sample sentences with window 2. Ask students to guess the count for apple–juice before running. After the matrix appears, highlight each word and show that apple and mango share their co-occurrence pattern without ever appearing together. Then compare real GloVe similarities.",
+        "board": "I like apple juice.   I drink apple juice.\nI like mango juice.   I drink mango juice.\n\napple and mango: similar co-occurrence rows\nbecause both appear with juice, like, drink, i."
+      },
+      "questions": [
+        {"q": "What does the 'global' in GloVe mean?", "a": "It uses aggregated co-occurrence statistics across the whole corpus, not just one local context window at a time."},
+        {"q": "Apple and mango have zero direct co-occurrence in the sample. Why might GloVe still place them close together?", "a": "Their rows in the co-occurrence matrix are very similar: both tend to appear with juice, like and drink. Similar contexts lead to similar vectors."},
+        {"q": "Is the matrix on screen a trained GloVe model?", "a": "No. It is a small raw co-occurrence count matrix built from your sentences. A trained GloVe model uses much more text and optimisation to learn dense vectors."}
+      ],
+      "misconceptions": [
+        {"myth": "GloVe is just another name for a co-occurrence count table.", "reality": "The count table is the input. GloVe learns dense vectors by optimising an objective over weighted log co-occurrence counts, so it is not simply the raw matrix."},
+        {"myth": "Co-occurring words always have similar meanings.", "reality": "Words can co-occur because they are opposites or belong to the same phrase. GloVe's geometry captures usage patterns, not logical definitions."},
+        {"myth": "A symmetric matrix means the counts are doubled by mistake.", "reality": "When we count neighbours on both sides, every pair is recorded from each word's perspective, so (apple, juice) and (juice, apple) both get a count. Symmetry is expected."}
+      ],
+      "discussion": [
+        "What could go wrong if our corpus only contains fruit sentences? How would apple's vector be affected if the corpus also included technology news?"
+      ],
+      "bonus": {
+        "q": "In 'I like apple juice' with window 1, how many ordered neighbour pairs are counted in total (including both directions)?",
+        "a": "Tokens: I, like, apple, juice. Neighbour pairs (undirected): I–like, like–apple, apple–juice = 3. Counted from both directions gives 6 ordered counts."
+      },
+      "teaching_tip": "Use the highlight chips: click 'apple' and then 'mango' and let students compare the highlighted rows before you say the word 'similar'.",
+      "key_takeaway": "GloVe connects count-based distributional semantics with dense embeddings: similar co-occurrence profiles produce similar vectors, but real GloVe is a trained optimisation, not the raw matrix."
+    },
+    {
+      "id": "analogy",
+      "number": 7,
+      "title": "Analogy Reasoning",
+      "icon": "calculator",
+      "accent": "fuchsia",
+      "duration": "6 min",
+      "big_idea": "Vector arithmetic on embeddings can find approximate analogies — and approximate does not mean logical proof.",
+      "objective": "Students can perform an analogy with A − B + C, interpret the five nearest results, and explain why results are approximate and corpus-dependent.",
+      "definition": "Analogy reasoning with embeddings adds and subtracts word vectors, then finds the nearest words to the resulting vector. For example, vector(king) − vector(man) + vector(woman) lands near vector(queen).",
+      "steps": [
+        {"title": "Write the equation", "detail": "For 'king is to queen as man is to woman', compute king + woman − man. We enter king and woman as positive words and man as the negative word."},
+        {"title": "Build the target vector", "detail": "Gensim adds the two positive vectors and subtracts the negative vector, producing a new point in the same 50-dimensional space."},
+        {"title": "Rank the vocabulary", "detail": "Every word vector is compared with the target using cosine similarity. The five closest words are returned with scores."},
+        {"title": "Read critically", "detail": "The top result is an approximation from this corpus. Inspect the whole list, the gap between scores, and whether the result reproduces a stereotype or a coincidence."}
+      ],
+      "classroom_example": {
+        "title": "King, queen and a classroom-themed analogy",
+        "body": "Run the classic: king + woman − man. It returns queen first with GloVe. Then try doctor + school − hospital, which returns teacher. Emphasise that these are measured results from glove-wiki-gigaword-50, not guaranteed logical deductions. Ask why analogy results might change with another corpus.",
+        "board": "king - man + woman ≈ queen\n   positive words: king, woman\n   negative word:  man\n\nInput fields in the lab: positive 1 = king, positive 2 = woman, negative = man"
+      },
+      "questions": [
+        {"q": "For the analogy 'doctor is to hospital as teacher is to school', which words go in the positive boxes and which goes in the negative box?", "a": "Enter doctor and school as the two positive words and hospital as the negative word. Gensim computes doctor + school − hospital; in our GloVe demo the top result is teacher. Emphasise that this is an approximate, corpus-dependent result, not a logical proof."},
+        {"q": "Why do we show the nearest five words instead of only the top one?", "a": "Analogy results are approximate. The full ranked list and the score gap show how decisive or ambiguous the result is."},
+        {"q": "Why is 'queen' not a logical proof that the model understands royalty and gender?", "a": "The result comes from geometry learned from co-occurrence patterns in a corpus. It can reflect the way words were used in that text, including stereotypes, and it can change with another model or corpus."}
+      ],
+      "misconceptions": [
+        {"myth": "If king − man + woman returns queen, the model has reasoned logically.", "reality": "It found the nearest vector to a combined direction. That is a statistical/geometric pattern, not a logical deduction, and it depends on the training corpus."},
+        {"myth": "Any two words that form a real-world pair can be used to make a reliable analogy.", "reality": "Not all relations are encoded as consistent linear directions. Capital-city or country analogies, for example, can produce plausible-looking but unstable results. Treat all analogies as corpus-dependent evidence."},
+        {"myth": "We should drop the input words from the result list manually only if they look wrong.", "reality": "The lab excludes the three input words so the ranking shows new candidates. That is a display choice; the raw model would score the inputs highly too."}
+      ],
+      "discussion": [
+        "The analogy man − woman + nurse returns doctor in GloVe. What does that result show about the corpus, and what does it NOT show about real nurses and doctors?"
+      ],
+      "bonus": {
+        "q": "A model returns the analogy results: queen (0.85), throne (0.77), prince (0.76), daughter (0.75), elizabeth (0.75). What is the gap between the first and second score, and what does the rest of the list suggest?",
+        "a": "The gap is 0.08. Queen is clearly first, but the remaining words are royalty-related rather than one unique logical answer, showing that the vector arithmetic points toward a general region of meaning."
+      },
+      "teaching_tip": "Before clicking, ask students to predict the top result and one word they expect in positions 2–5. Then compare predictions with the measured list.",
+      "key_takeaway": "Analogy arithmetic is a powerful demonstration of geometric meaning, but results are approximate, corpus-dependent, and sometimes reveal bias."
+    },
+    {
+      "id": "bias",
+      "number": 8,
+      "title": "Bias in Embeddings",
+      "icon": "scale",
+      "accent": "rose",
+      "duration": "7 min",
+      "big_idea": "Models learn patterns from data, so stereotypes and unequal representation can become part of the geometry.",
+      "objective": "Students can describe sources of embedding bias, distinguish illustrative associations from measured results, and suggest evaluation and mitigation steps.",
+      "definition": "Embedding bias is a systematic skew in a model's associations — for example, linking some professions more strongly to one gender — that can arise from patterns in training data and amplify harm when models are deployed.",
+      "steps": [
+        {"title": "Data reflects the world", "detail": "Text corpora contain historical and social patterns: who is described as a doctor, who as a nurse, which languages and cultures appear often, and which are missing."},
+        {"title": "Training captures associations", "detail": "Embeddings learn co-occurrence and prediction patterns, so unequal frequencies and stereotyped phrasing can show up as measurable similarities."},
+        {"title": "Illustration vs measurement", "detail": "The association cards are hand-written teaching illustrations. The profession sliders below them are real cosine similarities measured from the loaded GloVe model."},
+        {"title": "Evaluate and mitigate", "detail": "Audit associations, inspect corpus coverage, disaggregate evaluation across groups, involve affected communities, and combine data curation, debiasing research, transparency and human oversight."}
+      ],
+      "classroom_example": {
+        "title": "Same job, different association?",
+        "body": "First run the six illustrative cards. Then select professions such as doctor, nurse, secretary, homemaker and engineer and measure their cosine similarity to 'man' and 'woman' in GloVe. Ask students what patterns they see and what the numbers can and cannot prove. Use the representation check with words such as biryani, karahi, nihari and qawwali to discuss cultural coverage.",
+        "board": "Illustrative vs Measured\n- Association cards: hand-written for discussion, NOT model output.\n- GloVe comparison: actual cosine similarity in glove-wiki-gigaword-50.\n\nQuestion: Can AI be fair if its training data is biased?"
+      },
+      "questions": [
+        {"q": "Where does bias in word embeddings come from?", "a": "From patterns, imbalances and stereotypes in training text, from what is included or omitted, and from how the training objective turns those patterns into vectors. The choice of language and corpus also matters."},
+        {"q": "If nurse is closer to 'woman' than to 'man' in GloVe, what does that mean?", "a": "In this training corpus, 'nurse' was used in contexts more similar to 'woman' than to 'man'. It reflects usage patterns in the data, not an inherent fact about nursing."},
+        {"q": "Why is 'just remove the words man and woman' not a complete fairness solution?", "a": "Bias can be encoded indirectly through many related words, names, pronouns and cultural associations. Removing a few words may hide one symptom while other biases remain, and fairness requires ongoing evaluation."}
+      ],
+      "misconceptions": [
+        {"myth": "A model trained on encyclopedias or Wikipedia is neutral because encyclopedias state facts.", "reality": "Encyclopedias reflect what was written, about whom, in which languages, and how often. Frequency imbalances and framing choices still shape learned associations."},
+        {"myth": "The illustrative associations in the card activity are measured findings from GloVe.", "reality": "No. They are hand-written teaching examples, clearly labelled as illustrative. Only the results in the measurement panel come from the loaded GloVe vectors."},
+        {"myth": "Bias is only a technical bug that can be fixed once with a formula.", "reality": "Bias is sociotechnical: choices about data, objectives, evaluation metrics and deployment all matter. Technical debiasing helps but cannot decide what fairness means for a community on its own."}
+      ],
+      "discussion": [
+        "Can AI be fair if its training data is biased? Defend a position, then consider the strongest objection to it.",
+        "Which groups, languages or regions might be under-represented in a Wikipedia + news corpus from the mid-2010s? What kinds of errors could that cause for Pakistani users?",
+        "Who should decide which associations count as harmful, and how should they be involved?"
+      ],
+      "bonus": {
+        "q": "You are evaluating a résumé-screening model. List three actions you would take before deployment to check for gender or cultural bias.",
+        "a": "Possible answers: compare association scores and error rates across groups; audit the training corpus for representation and stereotypes; test counterfactual résumés that differ only by name or gender; include diverse reviewers and affected communities; document limitations and keep a human decision-maker in the loop."
+      },
+      "teaching_tip": "Keep the distinction between illustrative and measured visible at all times. When a student points at a pattern, ask: 'Is that from the card we wrote or from a GloVe measurement on screen?'",
+      "key_takeaway": "Embeddings inherit patterns from their training data. Fair AI requires measurement, transparency, inclusive data practices and human accountability — not just better maths."
+    },
+    {
+      "id": "wordnet",
+      "number": 9,
+      "title": "WordNet",
+      "icon": "book",
+      "accent": "emerald",
+      "duration": "6 min",
+      "big_idea": "WordNet is human-curated lexical knowledge: explicit word senses, definitions and relations.",
+      "objective": "Students can look up a word in WordNet, identify synonyms, hypernyms, hyponyms and antonyms, and compare curated knowledge with statistical embeddings.",
+      "definition": "WordNet is a lexical database in which words are grouped into synsets (sets of synonymous word senses) linked by explicit relations such as hypernymy, hyponymy and antonymy.",
+      "steps": [
+        {"title": "Search for a word", "detail": "Enter car (or a word from your discipline) and inspect the synsets. Car has several senses, including a road vehicle and a railway car."},
+        {"title": "Read synonyms", "detail": "Synsets group synonyms. In car.n.01 the lemmas include car, auto, automobile, machine and motorcar."},
+        {"title": "Climb the 'is-a' ladder", "detail": "Hypernyms are broader categories: car → motor vehicle → ... → vehicle. Hyponyms are narrower kinds: taxi, jeep, electric, etc."},
+        {"title": "Find opposites", "detail": "Antonyms are linked through lemmas and are most common for adjectives (hot ↔ cold) and verbs. Many nouns, including car, have none."}
+      ],
+      "classroom_example": {
+        "title": "Car and hot",
+        "body": "Look up car: show five synsets, synonyms (automobile, motorcar), the hypernym chain ending at 'vehicle', and hyponyms such as taxi and jeep. Note that no antonym is listed. Then look up hot to show antonyms (cold) and examples. If a word is not found, discuss coverage limits for slang, names and new words.",
+        "board": "car.n.01:\n  synonyms (lemmas): car, auto, automobile, machine, motorcar\n  hypernyms:        motor_vehicle\n  hypernym chain:   car -> motor vehicle -> ... -> vehicle -> ... -> entity\n  hyponyms:         taxi, jeep, electric, ...\n  antonyms:         (none for the noun car)\n\nhot.a.01: antonym = cold"
+      },
+      "questions": [
+        {"q": "What is the difference between a synonym and a hypernym?", "a": "A synonym is another word with the same or nearly the same meaning in a synset (car, automobile). A hypernym is a broader category that the word belongs to (car → motor vehicle)."},
+        {"q": "What is the relationship between hypernym and hyponym?", "a": "They are inverse relations. If motor vehicle is a hypernym of car, then car is a hyponym of motor vehicle."},
+        {"q": "Why might WordNet list no antonym for 'car'?", "a": "Antonymy is a lexical relation that mainly occurs for adjectives (hot/cold) and some verbs. Most nouns do not have a natural opposite."}
+      ],
+      "misconceptions": [
+        {"myth": "WordNet vectors are trained on a large corpus like Word2Vec.", "reality": "WordNet is not learned from co-occurrence counts. It is a lexical database created and maintained by human lexicographers."},
+        {"myth": "WordNet has a synonym for every pair of related words.", "reality": "Synonymy is sense-specific and strict. Doctor and nurse are related but not synonyms; each has separate synsets."},
+        {"myth": "WordNet can tell us which of two words is more similar on a continuous scale.", "reality": "WordNet gives explicit relations, not a continuous usage-based score. Embeddings naturally provide graded similarity; graph-based measures can be built from WordNet paths, but that is a separate step."}
+      ],
+      "discussion": [
+        "Compare how WordNet and GloVe might answer 'what is similar to bank?'. Which is more useful for 'river bank' versus 'bank loan'? Why?"
+      ],
+      "bonus": {
+        "q": "Why does WordNet have multiple numbered synsets for one spelling, while GloVe has one vector per word?",
+        "a": "WordNet separates meanings (senses) explicitly: car.n.01 (road vehicle) and car.n.02 (railway car) are distinct synsets. GloVe assigns one vector per word type, blending its senses according to usage in the corpus."
+      },
+      "teaching_tip": "Ask students which word they expect to have antonyms before searching. Then test nouns and adjectives to make the pattern memorable.",
+      "key_takeaway": "WordNet offers interpretable, human-curated knowledge (senses, definitions, relations), while Word2Vec and GloVe learn graded similarity statistically from usage. They answer different questions."
+    },
+    {
+      "id": "similarity",
+      "number": 10,
+      "title": "Nearest Neighbour Similarity",
+      "icon": "target",
+      "accent": "cyan",
+      "duration": "7 min",
+      "big_idea": "Cosine similarity turns embeddings into a searchable space; k-NN classification adds labels and a vote.",
+      "objective": "Students can explain cosine similarity, interpret nearest-word rankings, and distinguish similarity search from k-NN classification.",
+      "definition": "Cosine similarity measures the cosine of the angle between two vectors: (A · B) / (||A|| × ||B||). It returns 1 for same-direction vectors, 0 for orthogonal vectors and −1 for opposite directions. Nearest-neighbour search ranks items by this score.",
+      "steps": [
+        {"title": "Compute the dot product", "detail": "Multiply matching dimensions of A and B and add them: A · B. Larger products mean the vectors align on those dimensions."},
+        {"title": "Divide by both lengths", "detail": "Divide by ||A|| × ||B||, the product of the Euclidean norms. This removes the effect of vector length and leaves only direction."},
+        {"title": "Rank the vocabulary", "detail": "For nearest words, cosine similarity is computed between the query word and every word vector in GloVe, then sorted from highest to lowest."},
+        {"title": "Add labels for k-NN", "detail": "k-NN classification takes the k closest labelled examples and lets them vote. Choosing k changes smoothness and ties; it is supervised prediction, unlike label-free nearest-neighbour lookup."}
+      ],
+      "classroom_example": {
+        "title": "Doctor, nurse and a 2-D k-NN playground",
+        "body": "Find the 5 nearest words to doctor (physician, nurse, patient, ...). Use the comparison box with nurse to show the formula's numbers: dot product, norms, denominator and result. Then open the k-NN demo: move the query point near the Sports cluster and change k from 1 to 3 to 5. Explain that the same distance idea is used, but now labelled neighbours vote.",
+        "board": "cos(A, B) = (A · B) / (||A|| × ||B||)\n\ncos = 1   same direction\ncos = 0   no shared direction\ncos = -1  opposite directions\n\nNearest-neighbour similarity: unlabelled ranking\nk-NN classification: labelled majority vote among k nearest"
+      },
+      "questions": [
+        {"q": "What does a cosine similarity of 0.80 between doctor and nurse mean in plain language?", "a": "Their vectors point in fairly similar directions, so in this corpus the words are used in overlapping contexts. It is a graded measure of relatedness, not proof of synonymy."},
+        {"q": "If we multiply a vector by 10 without changing its direction, what happens to its cosine similarity with another vector?", "a": "Nothing. Scaling A by 10 scales both the dot product and ||A|| by 10, which cancel out in the formula. Cosine similarity ignores magnitude."},
+        {"q": "What is the difference between finding the nearest words to 'mango' and classifying a headline with k-NN?", "a": "Nearest-word search ranks unlabelled vocabulary by vector closeness. k-NN classification has labelled training examples, finds the k closest to a new item, and predicts a class by majority vote."}
+      ],
+      "misconceptions": [
+        {"myth": "Cosine similarity is just Euclidean distance with a different name.", "reality": "Euclidean distance measures straight-line distance and is affected by vector length. Cosine similarity measures angle/direction and ignores magnitude."},
+        {"myth": "A higher cosine similarity always means the words are synonyms.", "reality": "High similarity means similar usage patterns. Related roles, antonyms or words in the same topic can also score highly."},
+        {"myth": "In k-NN, a larger k is always better.", "reality": "Small k is sensitive to noise; very large k can smooth away real boundaries. k = 1, 3, 5 are common starting choices and should be validated."}
+      ],
+      "discussion": [
+        "Why can nearest-neighbour search be slower on millions of vectors, and what kinds of indexing might real search engines use? (Link to approximate nearest-neighbour libraries if students have seen them.)"
+      ],
+      "bonus": {
+        "q": "In the k-NN playground, a query point has neighbours Sports, Finance, Sports, Finance for k = 4. What happens, and what could you do?",
+        "a": "The vote is 2–2, a tie, so standard majority voting has no single prediction. You could change k (for example k = 3 or 5), choose a different distance-weighted rule, or move the query point. In this lab k is limited to 1, 3, 5 or 7."
+      },
+      "teaching_tip": "Reveal the comparison calculation term by term. Many students have seen the formula but have never connected dot product and norms to an actual pair of words.",
+      "key_takeaway": "Cosine similarity measures direction and powers nearest-neighbour search; k-NN classification extends 'nearest' with labels, a vote, and the choice of k."
+    }
+  ]
+}

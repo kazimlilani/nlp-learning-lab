@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Analogy Reasoning{% endblock %}
+{% block breadcrumb %}Module 07 · Analogy Reasoning{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 07 · {{ module.tag }}</div>
+      <h1 class="page-title">Analogy Reasoning</h1>
+      <p class="page-lead">Add and subtract real word vectors: <strong>king − man + woman ≈ queen</strong>. Then examine when vector arithmetic is insightful — and when it misleads.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="analogy">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>Analogy reasoning</strong> with embeddings adds and subtracts word vectors, then finds the nearest words to the resulting vector. If the geometry encodes a relation consistently, the answer may appear at the top.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">The classic example</span>
+          <div class="formula-text">king <span class="minus">−</span> man <span class="plus">+</span> woman ≈ queen</div>
+          <div class="formula-sub">In the calculator: Positive 1 = king, Positive 2 = woman, Negative = man. Gensim computes king + woman − man.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>How the calculator works</h3>
+        <ol class="step-list">
+          <li><span>Validate</span> all three words exist in the pretrained vocabulary.</li>
+          <li><span>Combine</span> the two positive vectors and subtract the negative vector.</li>
+          <li><span>Rank</span> every vocabulary word by cosine similarity to the combined vector.</li>
+          <li><span>Exclude</span> the three input words and return the five nearest results.</li>
+        </ol>
+      </section>
+
+      <div class="callout warn">
+        {{ icon('alert') }}
+        <div>
+          <span class="callout-title">Approximate — not logical proof</span>
+          Results depend on the training corpus and can change with another model. Capital-city analogies such as “Pakistan − Islamabad + Paris” can look clever but are unreliable; they may reflect corpus quirks rather than a consistent relationship. Treat every analogy as approximate geometric evidence.
+        </div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="ana-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('calculator') }}</span>
+            <div>
+              <h2 id="ana-lab-title">Analogy Calculator</h2>
+              <p>Enter two positive words and one negative word. Python uses Gensim's <code>most_similar()</code> on real GloVe vectors.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from pretrained GloVe</span>
+            <span class="badge-soft badge-neutral">Top 5 results</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="ana-presets-label small-note">Classroom examples <span class="optional">click to load and calculate</span></div>
+          <div class="chip-row" id="anaPresets" aria-label="Example analogies"></div>
+
+          <div class="analogy-inputs">
+            <div class="analogy-field pos">
+              <label class="form-label" for="anaPos1"><span class="ana-op">+</span> Positive word 1</label>
+              <input type="text" class="form-control" id="anaPos1" value="king" maxlength="40" autocomplete="off" spellcheck="false" placeholder="king">
+            </div>
+            <span class="analogy-join plus" aria-hidden="true">+</span>
+            <div class="analogy-field pos">
+              <label class="form-label" for="anaPos2"><span class="ana-op">+</span> Positive word 2</label>
+              <input type="text" class="form-control" id="anaPos2" value="woman" maxlength="40" autocomplete="off" spellcheck="false" placeholder="woman">
+            </div>
+            <span class="analogy-join minus" aria-hidden="true">−</span>
+            <div class="analogy-field neg">
+              <label class="form-label" for="anaNeg"><span class="ana-op">−</span> Negative word</label>
+              <input type="text" class="form-control" id="anaNeg" value="man" maxlength="40" autocomplete="off" spellcheck="false" placeholder="man">
+            </div>
+          </div>
+
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="anaRunBtn">{{ icon('play') }} Calculate analogy</button>
+            <button type="button" class="btn btn-outline-soft" id="anaResetBtn">{{ icon('refresh') }} Reset to classic example</button>
+            <span class="spacer"></span>
+            <span class="small-note">Custom words welcome — try your own!</span>
+          </div>
+
+          <div id="anaResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Vector arithmetic can reveal relational directions in embedding space, turning “king is to queen as man is to woman” into <strong>king − man + woman ≈ queen</strong>.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>The top result is not a proof. Always inspect the nearest five and the score gap, remember the result is corpus-dependent, and notice when an analogy reproduces a stereotype.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Try this</h3>
+      <p>Run the two classroom presets, then try an analogy from your own life — for example a relation between a city and a country, or a teacher and a classroom. Does the result make sense? Why might it fail?</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/analogy.js') }}"></script>
+{% endblock %}

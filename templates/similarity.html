@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Nearest Neighbour Similarity{% endblock %}
+{% block breadcrumb %}Module 10 · Nearest Neighbour Similarity{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 10 · {{ module.tag }}</div>
+      <h1 class="page-title">Nearest Neighbour Similarity</h1>
+      <p class="page-lead">Rank the words closest to a query using cosine similarity on real GloVe vectors — then compare it with k-NN classification, where labelled neighbours vote.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="similarity">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>Cosine similarity</strong> measures the angle between two vectors. It ignores their length and returns <strong>1</strong> for the same direction, <strong>0</strong> for orthogonal vectors, and <strong>−1</strong> for opposite directions.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Cosine similarity</span>
+          <div class="formula-text">cos(A, B) =<br><span class="plus">(A · B)</span> / <span class="minus">(‖A‖ × ‖B‖)</span></div>
+          <div class="formula-sub">A · B = multiply matching dimensions and add them up.<br>‖A‖ = length of A = √(sum of squared entries).<br>Dividing by both lengths removes the effect of scale.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>Beginner-friendly meaning</h3>
+        <p><strong>Step 1:</strong> the dot product asks “how much do A and B point the same way?”</p>
+        <p><strong>Step 2:</strong> longer vectors produce bigger dot products even when directions match, so we divide by both vector lengths.</p>
+        <p><strong>Step 3:</strong> the result is a pure direction score from −1 to 1. Closer to 1 = more similar usage in the corpus.</p>
+      </section>
+
+      <section class="concept-card">
+        <h3>Similarity search vs k-NN</h3>
+        <div class="mini-arch-list">
+          <div class="mini-arch"><span class="badge-soft">Nearest-neighbour similarity</span><p>No labels. Rank all words by closeness to a query vector. Used for semantic search and recommendations.</p></div>
+          <div class="mini-arch"><span class="badge-soft">k-NN classification</span><p>Supervised. Find the <em>k</em> closest labelled training examples and take a majority vote to predict a class.</p></div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="sim-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('target') }}</span>
+            <div>
+              <h2 id="sim-lab-title">1 · Nearest words in pretrained GloVe</h2>
+              <p>Find the top 5 or 10 nearest words and optionally compare two words with the cosine formula.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from pretrained GloVe</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="sim-form-row">
+            <div class="field-group" style="flex:1.2 1 180px;">
+              <label class="form-label" for="simWord">Query word</label>
+              <input type="text" class="form-control" id="simWord" value="doctor" maxlength="40" autocomplete="off" spellcheck="false" placeholder="doctor">
+            </div>
+            <div class="field-group" style="flex:1 1 170px;">
+              <label class="form-label" for="simCompare">Compare with <span class="optional">optional</span></label>
+              <input type="text" class="form-control" id="simCompare" value="nurse" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. nurse">
+            </div>
+            <div class="field-group" style="flex:0 1 140px;">
+              <label class="form-label" for="simTopN">How many?</label>
+              <select class="form-select" id="simTopN">
+                <option value="5" selected>Top 5 words</option>
+                <option value="10">Top 10 words</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="simRunBtn" style="align-self:flex-end;">{{ icon('search') }} Find nearest words</button>
+          </div>
+          <div class="chip-row" id="simChips" style="margin-top:10px;" aria-label="Example query words"></div>
+          <div class="lab-actions" style="margin-top:9px;">
+            <button type="button" class="btn btn-outline-soft btn-sm" id="simResetBtn">{{ icon('refresh') }} Reset to doctor / nurse</button>
+            <button type="button" class="btn btn-soft btn-sm" id="simPlotBtn">{{ icon('download') }} Download chart (PNG)</button>
+            <span class="small-note">Try <em>mango</em>, <em>karachi</em>, <em>cricket</em>, <em>university</em> or <em>bank</em>.</span>
+          </div>
+          <div id="simResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" aria-labelledby="knn-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('compare') }}</span>
+            <div>
+              <h2 id="knn-title">2 · k-NN classification playground</h2>
+              <p>Move the query point between two labelled clusters and change k to see how majority voting changes.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-amber"><span class="tag-dot"></span>Illustrative classroom dataset</span>
+            <span class="badge-soft badge-neutral">2-D · 2 classes · 11 labelled points</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="knn-layout">
+            <div class="matrix-card knn-plot-card">
+              <div style="height:350px; position:relative;"><canvas id="knnChart" role="img" aria-label="Scatter plot of labelled Sports and Finance points with a movable query point"></canvas></div>
+              <div class="small-note" style="text-align:center; margin-top:4px;">Hand-crafted points for learning k-NN. Not real headlines or embeddings.</div>
+            </div>
+            <div class="knn-controls-card">
+              <div class="knn-slider">
+                <label class="form-label" for="knnX">Sports-word count <span class="knn-value" id="knnXVal">3.0</span></label>
+                <input type="range" class="form-range" id="knnX" min="0" max="7" step="0.25" value="3">
+              </div>
+              <div class="knn-slider">
+                <label class="form-label" for="knnY">Finance-word count <span class="knn-value" id="knnYVal">3.0</span></label>
+                <input type="range" class="form-range" id="knnY" min="0" max="7" step="0.25" value="3">
+              </div>
+              <div class="knn-k-row">
+                <span class="form-label" style="margin-bottom:0;">Neighbours to vote (k)</span>
+                <div class="btn-group-soft" role="group" aria-label="Choose k">
+                  <button type="button" class="btn" data-knn-k="1">k = 1</button>
+                  <button type="button" class="btn active" data-knn-k="3">k = 3</button>
+                  <button type="button" class="btn" data-knn-k="5">k = 5</button>
+                  <button type="button" class="btn" data-knn-k="7">k = 7</button>
+                </div>
+              </div>
+              <div class="callout tip" style="margin-top:4px;">{{ icon('bulb') }}<div><span class="callout-title">Try this</span>Place the query near the middle. Change k from 1 to 7 — the prediction can flip, and a vote can even tie!</div></div>
+              <button type="button" class="btn btn-soft btn-sm" id="knnRunBtn" style="align-self:flex-start;">{{ icon('refresh') }} Re-classify now</button>
+            </div>
+          </div>
+          <div id="knnResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Cosine similarity turns vectors into a searchable space: compare a query vector with every word vector, then rank by score. Dividing by vector lengths makes the score depend on direction, not size.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>k-NN classification is not the same as nearest-neighbour word similarity. Word similarity search is label-free; k-NN uses <em>labelled</em> examples and a vote, and its result depends on the choice of k.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Try this</h3>
+      <p>Compare <strong>doctor ↔ nurse</strong>, <strong>doctor ↔ hospital</strong> and <strong>doctor ↔ banana</strong>. Which comparison has the lowest cosine similarity, and does the number match your intuition?</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/similarity.js') }}"></script>
+{% endblock %}

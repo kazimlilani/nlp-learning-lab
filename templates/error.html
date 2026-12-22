@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}{{ code }} · {{ title }}{% endblock %}
+{% block breadcrumb %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="nlp-card" style="max-width: 640px; margin: 48px auto; text-align: center; padding: 38px 28px;">
+  <span class="icon-tile lg accent-rose" style="margin-bottom: 14px;"><span class="icon-inner">{{ icon('alert') }}</span></span>
+  <div class="eyebrow" style="justify-content:center;">Error {{ code }}</div>
+  <h1 class="page-title" style="font-size: 1.8rem;">{{ title }}</h1>
+  <p class="page-lead" style="margin: 8px auto 20px;">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">{{ icon('home') }} Back to Dashboard</a>
+</div>
+{% endblock %}

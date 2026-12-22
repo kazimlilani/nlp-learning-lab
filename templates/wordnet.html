@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}WordNet{% endblock %}
+{% block breadcrumb %}Module 09 · WordNet{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 09 · {{ module.tag }}</div>
+      <h1 class="page-title">WordNet</h1>
+      <p class="page-lead">Explore a human-curated network of word meanings: synonyms, definitions, hypernyms, hyponyms and antonyms — with no vectors in sight.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="wordnet">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>WordNet</strong> is a lexical database. Words are grouped into <strong>synsets</strong> (sets of synonymous word senses) and connected by explicit, hand-curated relations.
+        </div>
+        <div class="wn-legend">
+          <div class="wn-legend-row"><span class="wn-pos-badge syn">Synonym</span><p>Same synset: words with the same sense — <em>car, automobile, motorcar</em>.</p></div>
+          <div class="wn-legend-row"><span class="wn-pos-badge hyp">Hypernym</span><p>Broader category: <em>car → motor vehicle</em>. “A car <strong>is a</strong> motor vehicle.”</p></div>
+          <div class="wn-legend-row"><span class="wn-pos-badge hypo">Hyponym</span><p>Narrower kind: <em>taxi → car</em>. “A taxi <strong>is a kind of</strong> car.”</p></div>
+          <div class="wn-legend-row"><span class="wn-pos-badge ant">Antonym</span><p>Opposite meaning: <em>hot ↔ cold</em>. Most common for adjectives and some verbs.</p></div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>Curated, not learned</h3>
+        <p>Every definition and link was written or verified by lexicographers. WordNet separates senses explicitly: <code>car.n.01</code> (road vehicle) and <code>car.n.02</code> (railway car) are different synsets.</p>
+        <p>That makes it precise and readable — but expensive to maintain and limited in coverage of slang, names and new words.</p>
+      </section>
+
+      <div class="callout tip">
+        {{ icon('bulb') }}
+        <div><span class="callout-title">Try this</span>Look up <strong>car</strong>, then <strong>hot</strong>. Why does the noun <em>car</em> have no antonym while the adjective <em>hot</em> does?</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="wn-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('book') }}</span>
+            <div>
+              <h2 id="wn-lab-title">WordNet Explorer</h2>
+              <p>Search a word using NLTK's WordNet corpus. The first lookup loads WordNet if needed.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft"><span class="tag-dot"></span>NLTK WordNet</span>
+            <span class="badge-soft badge-neutral">Hand-curated lexical data</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="wn-search-row">
+            <div class="field-group" style="flex:1.4 1 200px;">
+              <label class="form-label" for="wnWord">Word or short phrase</label>
+              <input type="text" class="form-control" id="wnWord" value="car" maxlength="50" autocomplete="off" spellcheck="false" placeholder="car">
+            </div>
+            <div class="field-group" style="flex:0 1 190px;">
+              <label class="form-label" for="wnPos">Part of speech</label>
+              <select class="form-select" id="wnPos">
+                <option value="all" selected>All parts of speech</option>
+                <option value="n">Noun</option>
+                <option value="v">Verb</option>
+                <option value="a">Adjective</option>
+                <option value="r">Adverb</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" id="wnSearchBtn" style="align-self:flex-end;">{{ icon('search') }} Look up</button>
+          </div>
+          <div class="chip-row" id="wnChips" style="margin-top:11px;" aria-label="Example words"></div>
+          <div class="lab-actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-outline-soft btn-sm" id="wnResetBtn">{{ icon('refresh') }} Reset to “car”</button>
+            <span class="small-note">Try <em>hot</em> to see antonyms, or <em>run</em> to see how a word has many senses.</span>
+          </div>
+          <div id="wnResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="nlp-card" style="margin-top:18px;" aria-labelledby="wn-compare-title">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Compare</span>
+        <h2 id="wn-compare-title">WordNet vs Word2Vec vs GloVe</h2>
+        <p>Curated lexical knowledge and statistically learned word embeddings answer different questions.</p>
+      </div>
+      <span class="badge-soft accent-emerald">{{ icon('compare') }} Knowledge vs statistics</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table compare-basic-table">
+        <thead><tr><th>Aspect</th><th>WordNet</th><th>Word2Vec</th><th>GloVe</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">What it is</td><td>Hand-curated lexical database of synsets and relations</td><td>Dense vectors learned by predicting words from context (CBOW / Skip-Gram)</td><td>Dense vectors learned from global co-occurrence statistics</td></tr>
+          <tr><td class="strong">Where knowledge comes from</td><td>Lexicographers write senses, definitions and links</td><td>Patterns in a large unlabelled corpus</td><td>Aggregated co-occurrence patterns in a large unlabelled corpus</td></tr>
+          <tr><td class="strong">Word relationships</td><td>Explicit: synonym, antonym, hypernym, hyponym, meronym…</td><td>Implicit in geometry: cosine similarity and approximate analogies</td><td>Implicit in geometry: cosine similarity and approximate analogies</td></tr>
+          <tr><td class="strong">Similarity scores</td><td>No native continuous score; relations are discrete</td><td>Graded cosine similarity between learned vectors</td><td>Graded cosine similarity between learned vectors</td></tr>
+          <tr><td class="strong">Multiple senses</td><td>Separate synsets for each sense (car.n.01 vs car.n.02)</td><td>One vector per word form; senses are blended</td><td>One vector per word form; senses are blended</td></tr>
+          <tr><td class="strong">Best for</td><td>Definitions, antonyms, explicit “is-a” reasoning, thesaurus lookup</td><td>Similar-word search, features for classifiers, analogy exploration</td><td>Word similarity, analogies, semantic search features</td></tr>
+          <tr><td class="strong">Main limitation</td><td>Costly to maintain; limited slang, names and new words; no usage-based score</td><td>Needs lots of text; inherits corpus bias; scores depend on training data</td><td>Needs lots of text and memory; inherits corpus bias; one vector per word form</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>WordNet gives us interpretable, human-curated knowledge: senses, definitions and explicit relations such as synonym, hypernym, hyponym and antonym.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Do not call WordNet a vector embedding. It is a graph of lexical knowledge, not a set of numbers learned from co-occurrence. Each has strengths the other lacks.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Try this</h3>
+      <p>Look up <strong>bank</strong> and expand its synsets. Which sense is a financial institution, and which is the side of a river? Then ask: how would GloVe represent both senses?</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/wordnet.js') }}"></script>
+{% endblock %}

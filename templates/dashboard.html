@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <span class="hero-eyebrow">{{ icon('sparkles') }} NLP Learning Lab · Week 11</span>
+    <h1 id="hero-title">Welcome to the Lab.<br><span class="hero-grad">Words have meaning.</span></h1>
+    <p class="hero-lead">
+      From one-hot vectors to Word2Vec, GloVe and the biases hidden in data — explore how computers turn
+      words into numbers, one real Python experiment at a time.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('one_hot_page') }}" class="btn btn-white btn-lg" id="heroStartBtn">
+        {{ icon('play') }}<span id="heroStartLabel">Start with Module 01</span>
+      </a>
+      <a href="{{ url_for('lab_page') }}" class="btn btn-light-glass btn-lg">{{ icon('flask') }} Open Practical Lab</a>
+    </div>
+    <div class="hero-meta">
+      <span>{{ icon('layers') }} 10 interactive modules</span>
+      <span>{{ icon('cpu') }} Real Python calculations</span>
+      <span>{{ icon('check-circle') }} No API keys needed</span>
+    </div>
+  </div>
+
+  <div class="hero-visual" aria-hidden="true">
+    <div class="wordweb">
+      <div class="ww-glow"></div>
+      <svg class="ww-lines" viewBox="0 0 420 360" fill="none">
+        <line class="solid" x1="197" y1="180" x2="76" y2="61"/>
+        <line x1="197" y1="180" x2="319" y2="40"/>
+        <line class="solid" x1="197" y1="180" x2="71" y2="284"/>
+        <line x1="197" y1="180" x2="311" y2="295"/>
+        <line class="solid" x1="197" y1="180" x2="370" y2="166"/>
+        <line x1="76" y1="61" x2="319" y2="40" opacity=".5"/>
+        <line x1="71" y1="284" x2="311" y2="295" opacity=".5"/>
+        <line x1="76" y1="61" x2="71" y2="284" opacity=".45"/>
+        <line x1="319" y1="40" x2="311" y2="295" opacity=".35"/>
+        <circle cx="76" cy="61" r="4"/><circle cx="319" cy="40" r="4"/><circle cx="71" cy="284" r="4"/><circle cx="311" cy="295" r="4"/><circle cx="370" cy="166" r="4"/>
+      </svg>
+      <div class="ww-center"><small>vector space</small><strong>meaning</strong><span>words in context</span></div>
+      <span class="ww-node n1" style="left:18%;top:17%">doctor</span>
+      <span class="ww-node n2" style="left:76%;top:11%">nurse</span>
+      <span class="ww-node n3" style="left:17%;top:79%">hospital</span>
+      <span class="ww-node n4" style="left:74%;top:82%">teacher</span>
+      <span class="ww-node n5" style="left:88%;top:46%">patient</span>
+      <span class="ww-tag">king − man + woman ≈ queen</span>
+    </div>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Week 11 at a glance">
+  <article class="stat-card accent-indigo">
+    <div class="stat-top">
+      <span class="icon-tile">{{ icon('layers') }}</span>
+      <span class="badge-soft badge-neutral">Journey</span>
+    </div>
+    <div class="stat-value">10</div>
+    <div class="stat-label">Total learning modules</div>
+    <p class="stat-sub">One-Hot Encoding → Nearest Neighbours</p>
+  </article>
+
+  <article class="stat-card accent-emerald">
+    <div class="stat-top">
+      <span class="icon-tile">{{ icon('check-circle') }}</span>
+      <span class="badge-soft badge-green">Your progress</span>
+    </div>
+    <div class="stat-value" id="statCompletedValue">0 / 10</div>
+    <div class="stat-label">Completed modules</div>
+    <div class="stat-progress">
+      <div class="bar-track"><div class="bar-fill green" id="statCompletedBar" style="width:0%"></div></div>
+      <small id="statCompletedSub">Finish a module demo to mark it complete.</small>
+    </div>
+  </article>
+
+  <article class="stat-card accent-amber">
+    <div class="stat-top">
+      <span class="icon-tile">{{ icon('flask') }}</span>
+      <span class="badge-soft badge-amber">Hands-on</span>
+    </div>
+    <div class="stat-value" id="statLabValue">0 / 8</div>
+    <div class="stat-label">Practical exercises</div>
+    <div class="stat-progress">
+      <div class="bar-track"><div class="bar-fill" id="statLabBar" style="width:0%"></div></div>
+      <small id="statLabSub">Complete tasks in the Practical Lab.</small>
+    </div>
+  </article>
+
+  <article class="stat-card accent-rose">
+    <div class="stat-top">
+      <span class="icon-tile">{{ icon('trophy') }}</span>
+      <span class="badge-soft badge-rose">20 questions</span>
+    </div>
+    <div class="stat-value" id="statQuizValue">Not yet</div>
+    <div class="stat-label">Knowledge assessment</div>
+    <div class="stat-progress">
+      <div class="bar-track"><div class="bar-fill" id="statQuizBar" style="width:0%"></div></div>
+      <small id="statQuizSub">No quiz attempts this session. <a href="{{ url_for('quiz_page') }}">Take the quiz</a>.</small>
+    </div>
+  </article>
+</section>
+
+<section class="dash-mid">
+  <article class="nlp-card objectives-card">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Week 11 · Words Have Meaning</span>
+        <h2>Learning objectives</h2>
+        <p>By the end of this week, you should be able to:</p>
+      </div>
+      <span class="badge-soft accent-indigo">{{ icon('target') }} 6 goals</span>
+    </div>
+    <ul class="objective-list">
+      {% for objective in learning_objectives %}
+      <li>{{ icon('check-circle') }}<span>{{ objective }}</span></li>
+      {% endfor %}
+    </ul>
+  </article>
+
+  <article class="nlp-card session-card">
+    <div class="session-top">
+      <div>
+        <span class="kicker">This session</span>
+        <h2 style="font-size:1.15rem;">Progress tracking</h2>
+      </div>
+      <span class="badge-soft badge-neutral">{{ icon('clock') }} Live</span>
+    </div>
+    <div class="session-body">
+      <div class="session-chart-box">
+        <canvas id="sessionChart" aria-label="Chart of completed modules this session" role="img"></canvas>
+      </div>
+      <div class="session-legend">
+        <div class="session-legend-row"><span><i class="legend-dot green"></i>Modules</span><strong id="legendModules">0 / 10</strong></div>
+        <div class="session-legend-row"><span><i class="legend-dot amber"></i>Lab tasks</span><strong id="legendLab">0 / 8</strong></div>
+        <div class="session-legend-row"><span><i class="legend-dot rose"></i>Quiz best</span><strong id="legendQuiz">—</strong></div>
+        <div class="session-legend-row"><span><i class="legend-dot slate"></i>Overall</span><strong id="legendOverall">0%</strong></div>
+      </div>
+    </div>
+    <div class="session-foot">
+      <p>No login or database — progress is stored only in this browser session.</p>
+      <button class="btn btn-sm btn-outline-soft" id="resetProgressBtn" type="button">{{ icon('refresh') }} Reset session</button>
+    </div>
+  </article>
+</section>
+
+<section class="nlp-card journey-section" id="journey" aria-labelledby="journey-title">
+  <div class="journey-head">
+    <div>
+      <span class="kicker">Learning journey</span>
+      <h2 id="journey-title">Ten steps from sparse vectors to semantic space</h2>
+      <p>Follow the path in order, or jump to any concept. Each module runs real Python behind the scenes.</p>
+    </div>
+    <div class="journey-progress">
+      <div class="jp-top"><span>Journey progress</span><strong id="journeyProgressText">0 / 10 complete</strong></div>
+      <div class="bar-track"><div class="bar-fill green" id="journeyProgressBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="journey-grid">
+    {% for m in modules %}
+    <a class="journey-card accent-{{ m.accent }}" href="{{ url_for(m.endpoint) }}" data-journey-module="{{ m.id }}">
+      <div class="jc-top">
+        <span class="jc-step">{{ '%02d' % m.number }}</span>
+        <span class="jc-status">{{ icon('circle') }}<span class="jc-status-text">Not started</span></span>
+      </div>
+      <span class="icon-tile jc-icon">{{ icon(m.icon) }}</span>
+      <h3>{{ m.title }}</h3>
+      <p>{{ m.description }}</p>
+      <div class="jc-foot">
+        <span class="jc-tag">{{ m.tag }}</span>
+        <span class="jc-time">{{ icon('clock') }} {{ m.duration }}</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="dash-resources" aria-label="More ways to learn">
+  <a class="resource-card accent-teal" href="{{ url_for('comparison_page') }}">
+    <span class="icon-tile">{{ icon('table') }}</span>
+    <div>
+      <h3>Comparison table</h3>
+      <p>Compare One-Hot, BoW, Word2Vec, GloVe and WordNet across eight dimensions.</p>
+    </div>
+    {{ icon('arrow-right', 'rc-arrow') }}
+  </a>
+  <a class="resource-card accent-amber" href="{{ url_for('lab_page') }}">
+    <span class="icon-tile">{{ icon('flask') }}</span>
+    <div>
+      <h3>Practical Lab</h3>
+      <p>Bring your own sentences and run count vectors, contexts, co-occurrence, nearest words and analogies.</p>
+    </div>
+    {{ icon('arrow-right', 'rc-arrow') }}
+  </a>
+  <a class="resource-card accent-rose" href="{{ url_for('teacher_page') }}">
+    <span class="icon-tile">{{ icon('graduation') }}</span>
+    <div>
+      <h3>Teacher Mode</h3>
+      <p>Teaching notes, classroom questions, expected answers, misconceptions and projector-ready slides.</p>
+    </div>
+    {{ icon('arrow-right', 'rc-arrow') }}
+  </a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+{% endblock %}

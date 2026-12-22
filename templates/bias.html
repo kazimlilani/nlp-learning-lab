@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Bias in Embeddings{% endblock %}
+{% block breadcrumb %}Module 08 · Bias in Embeddings{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 08 · {{ module.tag }}</div>
+      <h1 class="page-title">Bias in Embeddings</h1>
+      <p class="page-lead">Models learn patterns from data — including stereotypes and uneven representation. Learn to tell an <strong>illustration</strong> from a <strong>measurement</strong>, and ask who the data includes.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="bias">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>Embedding bias</strong> is a systematic skew in a model's associations — for example, linking some professions more strongly to one gender — that can arise from patterns and imbalances in training data and can cause harm when deployed.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Where bias enters</span>
+          <div class="formula-text">Training text → co-occurrence &amp; prediction patterns → vector associations → downstream decisions</div>
+          <div class="formula-sub">Bias is not only a bug in the maths. Choices about data, labels, objectives and deployment all matter.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>Three places to look</h3>
+        <p><strong>Gender &amp; occupational stereotypes:</strong> who is described as a doctor, nurse, engineer or secretary?</p>
+        <p><strong>Cultural representation:</strong> whose food, names, languages and places are treated as the default?</p>
+        <p><strong>Language coverage:</strong> a corpus built mostly from one language or region will represent other communities poorly.</p>
+      </section>
+
+      <div class="callout illustrative">
+        {{ icon('eye') }}
+        <div><span class="callout-title">Illustration ≠ measurement</span>The six association cards are <strong>hand-written teaching examples</strong>. Only the panels labelled “Measured from pretrained GloVe” show real model results.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="bias-cards-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('scale') }}</span>
+            <div>
+              <h2 id="bias-cards-title">1 · Association Detective</h2>
+              <p>Classify each hand-written association: stereotype risk, counter-stereotypical, or balanced?</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-amber"><span class="tag-dot"></span>Illustrative cards — not real model output</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div id="biasScenario" aria-live="polite">
+            <div class="loading-box"><div class="loading-spinner"></div><strong>Loading the first illustrative card…</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" id="biasMeasureSection" aria-labelledby="bias-measure-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('target') }}</span>
+            <div>
+              <h2 id="bias-measure-title">2 · Measure real associations in GloVe</h2>
+              <p>Select up to 8 professions. Python measures cosine similarity to <code>man</code> and <code>woman</code> in the pretrained model.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from pretrained GloVe</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="small-note" style="margin-bottom:8px;">Choose professions (min 1, max 8):</div>
+          <div class="chip-row" id="biasProfessionChips" role="group" aria-label="Choose professions to measure"></div>
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="biasMeasureBtn">{{ icon('search') }} Measure associations</button>
+            <span class="spacer"></span>
+            <span class="small-note" id="biasSelectedCount">0 selected</span>
+          </div>
+          <div id="biasMeasureResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" aria-labelledby="bias-vocab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('globe') }}</span>
+            <div>
+              <h2 id="bias-vocab-title">3 · Who is represented? Check vocabulary coverage</h2>
+              <p>Check which words exist in GloVe's 400,000-word vocabulary. Coverage shapes who a model works well for.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from pretrained GloVe</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="biasVocabWords">Words to check <span class="optional">up to 12 single words, separated by commas</span></label>
+          <div class="glove-pre-row">
+            <input type="text" class="form-control" id="biasVocabWords" autocomplete="off" spellcheck="false" maxlength="220">
+            <button type="button" class="btn btn-primary" id="biasVocabBtn">{{ icon('search') }} Check vocabulary coverage</button>
+          </div>
+          <div class="form-text">Try words from Pakistani food, languages, places and everyday life. A missing word means the corpus did not provide enough evidence to include it — not that the word is unimportant.</div>
+          <div id="biasVocabResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="nlp-card bias-discussion" aria-labelledby="bias-discuss-title">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Discussion</span>
+        <h2 id="bias-discuss-title">Can AI be fair if its training data is biased?</h2>
+        <p>There is no simple yes or no. Explore the tension, then decide what responsible practice should look like.</p>
+      </div>
+      <span class="badge-soft accent-rose">{{ icon('quote') }} Think it through</span>
+    </div>
+    <div class="bias-perspectives">
+      <div class="perspective-card">
+        <span class="icon-tile sm">{{ icon('cpu') }}</span>
+        <h3>Technical lens</h3>
+        <p>Bias can be measured (association tests, error rates across groups), reduced with data curation, counterfactual augmentation, and debiasing methods, and monitored after deployment.</p>
+      </div>
+      <div class="perspective-card">
+        <span class="icon-tile sm">{{ icon('users') }}</span>
+        <h3>Sociotechnical lens</h3>
+        <p>“Fair” is contested: fairness for one group can trade off against another. Data reflects history and power. Affected communities should help define harms, and humans must remain accountable.</p>
+      </div>
+      <div class="perspective-card">
+        <span class="icon-tile sm">{{ icon('scale') }}</span>
+        <h3>Practical stance</h3>
+        <p>Data is never perfectly neutral, so fairness is not a one-time certificate. It is an ongoing practice of measurement, transparency, inclusive data work, careful debiasing and human oversight.</p>
+      </div>
+    </div>
+    <div class="bias-recommend-grid">
+      <div class="recommend-card">
+        <h3>{{ icon('search') }} Evaluate</h3>
+        <ul>
+          <li>Measure associations between group words and occupations or traits (for example, WEAT-style tests).</li>
+          <li>Test error rates and outcomes across gender, region, language and other relevant groups.</li>
+          <li>Run counterfactual tests: change only a name or pronoun and check whether the output changes unfairly.</li>
+          <li>Inspect corpus coverage: which languages, places and communities are rare or missing?</li>
+        </ul>
+      </div>
+      <div class="recommend-card">
+        <h3>{{ icon('sliders') }} Mitigate &amp; govern</h3>
+        <ul>
+          <li>Curate and document data: add under-represented voices; record known gaps.</li>
+          <li>Use debiasing methods carefully (for example, neutralizing or equalizing gender directions) and re-test.</li>
+          <li>Include diverse teams and affected communities when defining what counts as harmful.</li>
+          <li>Keep a human in the loop for high-stakes decisions; monitor models after deployment and report limitations.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="discussion-prompts">
+      <div class="discussion-prompt"><span>01</span><p>If a corpus is biased, can an algorithm trained on it still be fair? Defend your view and consider the strongest objection.</p></div>
+      <div class="discussion-prompt"><span>02</span><p>A university uses an embedding-based tool to suggest courses or careers. Which groups might be disadvantaged, and what evidence would you ask for?</p></div>
+      <div class="discussion-prompt"><span>03</span><p>Is removing words like “man” and “woman” a good fix? What might it miss or hide?</p></div>
+    </div>
+  </section>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/bias.js') }}"></script>
+{% endblock %}

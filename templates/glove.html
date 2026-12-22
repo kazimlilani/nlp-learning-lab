@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}GloVe{% endblock %}
+{% block breadcrumb %}Module 06 · GloVe{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 06 · {{ module.tag }}</div>
+      <h1 class="page-title">GloVe</h1>
+      <p class="page-lead"><strong>Global Vectors for Word Representation.</strong> Build a word co-occurrence matrix from your sentences, then connect those global statistics to real pretrained GloVe vectors.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="glove">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>GloVe</strong> learns dense word vectors from <strong>global word–word co-occurrence statistics</strong>: how often pairs of words appear near each other across an entire corpus.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Two levels of the idea</span>
+          <div class="formula-text"><span class="plus">1.</span> Count co-occurrences in a window → matrix<br><span class="plus">2.</span> Learn dense vectors that fit weighted log counts</div>
+          <div class="formula-sub">On this page, the matrix is a classroom demonstration built live from your sentences. The real vectors come from a pretrained GloVe model.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>Why “global” matters</h3>
+        <p>A single context window only sees local neighbours. The full co-occurrence matrix aggregates evidence from <strong>every sentence in the corpus</strong>.</p>
+        <p>Words with similar rows — the same words tend to appear around them — receive similar vectors, even if the two words never appear in the same sentence.</p>
+      </section>
+
+      <div class="callout illustrative">
+        {{ icon('alert') }}
+        <div><span class="callout-title">Count matrix ≠ trained GloVe</span>A raw co-occurrence table is the starting intuition. Real GloVe is an optimisation algorithm trained on very large corpora, producing 50-dimensional dense vectors here.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="glove-matrix-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('grid') }}</span>
+            <div>
+              <h2 id="glove-matrix-title">1 · Co-occurrence matrix lab</h2>
+              <p>Enter sentences, choose a window, and watch Python count which words keep close company.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-amber"><span class="tag-dot"></span>Classroom count matrix</span>
+            <span class="badge-soft badge-neutral">Max 35 words</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="gloveSentences">Your sentences <span class="optional">one sentence per line</span></label>
+          <textarea class="form-control" id="gloveSentences" rows="4" maxlength="9000" spellcheck="false" placeholder="I like apple juice.&#10;I drink apple juice.&#10;I like mango juice.&#10;I drink mango juice."></textarea>
+          <div class="glove-controls">
+            <div class="field-group">
+              <label class="form-label" for="gloveWindow">Context window</label>
+              <select class="form-select" id="gloveWindow">
+                <option value="1">1 word each side</option>
+                <option value="2" selected>2 words each side</option>
+                <option value="3">3 words each side</option>
+                <option value="4">4 words each side</option>
+                <option value="5">5 words each side</option>
+              </select>
+            </div>
+            <div class="field-group glove-check-field">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="gloveStopwords">
+                <label class="form-check-label" for="gloveStopwords"><strong>Ignore common stop words</strong><br><span class="small-note">Remove words like “i”, “the”, “in” before counting</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="gloveRunBtn">{{ icon('play') }} Build co-occurrence matrix</button>
+            <button type="button" class="btn btn-outline-soft" id="gloveResetBtn">{{ icon('refresh') }} Reset example</button>
+            <span class="spacer"></span>
+            <span class="small-note">Window counts are symmetric and ordered.</span>
+          </div>
+          <div id="gloveResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" aria-labelledby="glove-pre-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('globe') }}</span>
+            <div>
+              <h2 id="glove-pre-title">2 · Compare words in pretrained GloVe</h2>
+              <p>Use real GloVe vectors to measure cosine similarity for up to 8 words.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from pretrained GloVe</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="glovePretrainedWords">Words to compare <span class="optional">2–8 single words, separated by commas</span></label>
+          <div class="glove-pre-row">
+            <input type="text" class="form-control" id="glovePretrainedWords" autocomplete="off" spellcheck="false" maxlength="200" value="apple, mango, drink, juice">
+            <button type="button" class="btn btn-primary" id="glovePretrainedBtn">{{ icon('search') }} Compare with GloVe</button>
+          </div>
+          <div class="form-text">The first comparison loads the pretrained model if it is not already in memory; results are measured, never hard-coded.</div>
+          <div id="glovePretrainedResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>GloVe connects counting and learning: global co-occurrence counts describe how words are used, and optimisation compresses those statistics into dense vectors.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Direct co-occurrence is not the same as similarity. In the sample, <em>apple</em> and <em>mango</em> never appear in the same sentence, yet their co-occurrence rows match — both are surrounded by juice, like and drink.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Try this</h3>
+      <p>Turn on <strong>Ignore common stop words</strong> and rebuild with window 1. How does the matrix change? Then compare the same words in pretrained GloVe.</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/glove.js') }}"></script>
+{% endblock %}

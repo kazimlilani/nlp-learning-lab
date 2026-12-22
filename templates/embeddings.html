@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Word Embeddings{% endblock %}
+{% block breadcrumb %}Module 04 · Word Embeddings{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 04 · {{ module.tag }}</div>
+      <h1 class="page-title">Word Embeddings</h1>
+      <p class="page-lead">Move beyond sparse 0/1 identity vectors to compact, dense vectors whose geometry reflects how words are used.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="embeddings">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          A <strong>word embedding</strong> is a dense, low-dimensional vector <em>learned from data</em>. Words used in similar contexts end up close together in the vector space.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Two ways to represent a word</span>
+          <div class="formula-text">One-hot&nbsp;&nbsp;: 50,000 dims, sparse, no similarity<br>Embedding :&nbsp; 50 dims, dense, similarity encoded</div>
+          <div class="formula-sub">Here GloVe uses 50 learned numbers per word for 400,000 words.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>Why do we need embeddings?</h3>
+        <p><strong>Too long:</strong> one-hot and bag-of-words vectors grow with the vocabulary.</p>
+        <p><strong>Too empty:</strong> almost every entry is zero, which wastes memory and tells us nothing about meaning.</p>
+        <p><strong>No similarity:</strong> embeddings place related words near each other, so distance and direction become useful.</p>
+      </section>
+
+      <div class="callout illustrative">
+        {{ icon('eye') }}
+        <div><span class="callout-title">Two kinds of pictures</span>The <strong>2-D plot</strong> is a hand-crafted educational example. The <strong>GloVe results</strong> are measured from a real pretrained model. The badges tell you which is which.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="emb-illus-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('compass') }}</span>
+            <div>
+              <h2 id="emb-illus-title">1 · Illustrative 2D embedding space</h2>
+              <p>A tiny geometry lesson with hand-chosen coordinates — not learned from data.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-amber"><span class="tag-dot"></span>Educational example</span>
+            <span class="badge-soft badge-neutral">NOT trained embeddings</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div id="embIlustrativeResult" class="result-shell" style="margin-top:0;" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" aria-labelledby="emb-glove-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('layers') }}</span>
+            <div>
+              <h2 id="emb-glove-title">2 · Real pretrained GloVe explorer</h2>
+              <p>Inspect actual 50-dimensional vectors from <code>glove-wiki-gigaword-50</code>.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft badge-teal"><span class="tag-dot"></span>Measured from GloVe</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="model-banner" id="embModelBanner" data-state="not_loaded">
+            <span class="mb-icon" id="embModelIcon">{{ icon('layers') }}</span>
+            <div class="mb-text">
+              <strong id="embModelTitle">Pretrained GloVe is not loaded yet</strong>
+              <span id="embModelDesc">Load the 66 MB model once; Python keeps it cached in memory for the rest of this session.</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="embLoadBtn">{{ icon('download') }} Load pretrained GloVe</button>
+          </div>
+          <div id="embModelError"></div>
+
+          <div class="emb-lookup-row">
+            <div class="field-group" style="flex:1 1 220px;">
+              <label class="form-label" for="embWord">Word to inspect</label>
+              <input type="text" class="form-control" id="embWord" autocomplete="off" spellcheck="false" maxlength="40" placeholder="student">
+            </div>
+            <button type="button" class="btn btn-primary" id="embLookupBtn" style="align-self:flex-end;">{{ icon('search') }} Inspect word</button>
+          </div>
+          <div class="chip-row" id="embChips" aria-label="Example words" style="margin-top:10px;"></div>
+          <div id="embLookupResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Embeddings replace "one axis per word" with a compact space where <strong>directions and distances carry meaning</strong>. They are learned from usage, not written by hand.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Individual dimensions do not have fixed labels such as "royalty". The model learns latent features; meaning lives in the <em>pattern</em> of numbers across all 50 dimensions.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Hands-on challenge</h3>
+      <p>After loading GloVe, inspect <strong>student</strong>, <strong>mango</strong> and <strong>karachi</strong>. Which words appear in each neighbour list? Are any results surprising, and why?</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/embeddings.js') }}"></script>
+{% endblock %}

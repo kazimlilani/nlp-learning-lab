@@ -1,0 +1,11 @@
+# NLP Learning Lab — Week 11: Words Have Meaning
+# Tested on Windows 10/11 with Python 3.12 (should also work on Python 3.11+).
+
+Flask>=3.1,<4
+numpy>=2.0,<3
+pandas>=2.2,<3
+gensim>=4.3.3,<5
+nltk>=3.9,<4
+scikit-learn>=1.5,<2
+matplotlib>=3.9,<4
+requests>=2.32,<3

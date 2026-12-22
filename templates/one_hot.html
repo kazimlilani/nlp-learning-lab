@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}One-Hot Encoding{% endblock %}
+{% block breadcrumb %}Module 01 · One-Hot Encoding{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 01 · {{ module.tag }}</div>
+      <h1 class="page-title">One-Hot Encoding</h1>
+      <p class="page-lead">The formal logic, formulas and complete computation trace behind 0/1 word vectors — from the Kronecker delta map to sparsity, norms, distances, cosine similarity and dense storage cost.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="one-hot">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <section class="formula-strip" aria-label="Click a formula to see its step-by-step calculation">
+    <button type="button" class="formula-tile" data-formula-topic="mapping" aria-controls="ohWalkthrough" aria-expanded="false">
+      <span class="ft-label">Mapping · Kronecker delta</span>
+      <code class="ft-formula">x<sub>k</sub> = δ(k, i) = { 1 if k = i ; 0 if k ≠ i }</code>
+      <span class="ft-note">w<sub>i</sub> → vector with a single 1 at its vocabulary index i</span>
+      <span class="ft-cta">See calculation {{ icon('arrow-right') }}</span>
+    </button>
+    <button type="button" class="formula-tile" data-formula-topic="dimension" aria-controls="ohWalkthrough" aria-expanded="false">
+      <span class="ft-label">Dimension &amp; sparsity</span>
+      <code class="ft-formula">dim(x) = V &nbsp;·&nbsp; S = (V − 1) / V</code>
+      <span class="ft-note">V = vocabulary size; one 1 and V − 1 zeros per vector</span>
+      <span class="ft-cta">See calculation {{ icon('arrow-right') }}</span>
+    </button>
+    <button type="button" class="formula-tile" data-formula-topic="similarity" aria-controls="ohWalkthrough" aria-expanded="false">
+      <span class="ft-label">Pairwise similarity</span>
+      <code class="ft-formula">x<sup>(i)</sup> · x<sup>(j)</sup> = cos(x<sup>(i)</sup>, x<sup>(j)</sup>) = δ(i, j)</code>
+      <span class="ft-note">1 for the same word; 0 for any two different words (orthogonal)</span>
+      <span class="ft-cta">See calculation {{ icon('arrow-right') }}</span>
+    </button>
+    <button type="button" class="formula-tile" data-formula-topic="matrix" aria-controls="ohWalkthrough" aria-expanded="false">
+      <span class="ft-label">Matrix &amp; storage</span>
+      <code class="ft-formula">X = I<sub>V</sub> ∈ {0,1}<sup>V×V</sup> &nbsp;·&nbsp; cells = V²</code>
+      <span class="ft-note">Dense float32 storage = 4V² bytes; sparse storage keeps only the index</span>
+      <span class="ft-cta">See calculation {{ icon('arrow-right') }}</span>
+    </button>
+  </section>
+  <div id="ohWalkthrough" class="walkthrough-panel" aria-live="polite" hidden></div>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>One-hot encoding</strong> is a deterministic mapping from a word w<sub>i</sub> to a vector x ∈ {0,1}<sup>V</sup>: exactly one coordinate is <strong>1</strong> (the word's vocabulary index) and every other coordinate is <strong>0</strong>.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Vocabulary V = 4 · ordered [apple, mango, banana, orange]</span>
+          <div class="formula-text">apple&nbsp; = [<span class="plus">1</span>, 0, 0, 0]<br>mango&nbsp; = [0, <span class="plus">1</span>, 0, 0]<br>banana = [0, 0, <span class="plus">1</span>, 0]<br>orange = [0, 0, 0, <span class="plus">1</span>]</div>
+          <div class="formula-sub">Indices: apple → 0 · mango → 1 · banana → 2 · orange → 3. The active coordinate equals the word's index i; vector dimension = vocabulary size V.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h2>{{ icon('calculator') }} Formal definition &amp; logic</h2>
+        <div class="formula-box">
+          <span class="formula-label">Mathematical definition</span>
+          <div class="formula-text">V = (w<sub>0</sub>, w<sub>1</sub>, …, w<sub>V−1</sub>)<br>one_hot(w<sub>i</sub>)<sub>k</sub> = δ(k, i)<br>&nbsp;&nbsp;= 1 &nbsp;if k = i<br>&nbsp;&nbsp;= 0 &nbsp;if k ≠ i</div>
+          <div class="formula-sub">For k = 0, 1, …, V − 1. Stacking all V rows gives X[k, i] = δ(k, i), so X is the V × V identity matrix I<sub>V</sub>.</div>
+        </div>
+        <p style="margin-top:11px;"><strong>Is anything estimated?</strong> No. One-hot encoding has <strong>no learned parameters and no loss function</strong>. Once the vocabulary and its index order are fixed, each vector is a closed-form deterministic function of the index. The only design choices are tokenisation, vocabulary order, and whether unknown words get an extra <code>&lt;UNK&gt;</code> slot.</p>
+      </section>
+
+      <section class="concept-card">
+        <h3>Technical properties (for any vocabulary size V)</h3>
+        <div class="formula-sheet">
+          <div class="fs-row"><span>Vector dimension</span><code>dim(x) = V</code></div>
+          <div class="fs-row"><span>Non-zero / zero entries</span><code>1 / (V − 1)</code></div>
+          <div class="fs-row"><span>Sparsity · density</span><code>S = (V−1)/V · D = 1/V</code></div>
+          <div class="fs-row"><span>L1 · L2 norms</span><code>‖x‖₁ = 1 · ‖x‖₂ = 1</code></div>
+          <div class="fs-row"><span>Dot product · cosine (i ≠ j)</span><code>0 · 0 (orthogonal)</code></div>
+          <div class="fs-row"><span>Hamming · L1 · L2 distance (i ≠ j)</span><code>2 · 2 · √2 ≈ 1.4142</code></div>
+          <div class="fs-row"><span>One-hot matrix</span><code>X = I<sub>V</sub> ∈ {0,1}<sup>V×V</sup></code></div>
+          <div class="fs-row"><span>Dense storage (float32)</span><code>V² cells · 4V² bytes</code></div>
+        </div>
+        <p style="margin-top:11px; font-size:.84rem;">With V = 4, every vector has one 1 and three 0s (75% zero). With V = 1,000, 999 of 1,000 entries are zero (99.9%) — and dense storage needs 1,000,000 cells.</p>
+      </section>
+
+      <div class="callout tip">
+        {{ icon('bulb') }}
+        <div><span class="callout-title">Try this</span>Add <strong>Pomegranate</strong> (V = 5). Check in the trace below how every formula updates: dimension rises to 5, sparsity becomes 4/5 = 80%, and dense storage grows from 16 to 25 cells.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="oh-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('grid') }}</span>
+            <div>
+              <h2 id="oh-lab-title">One-Hot Lab · vectors + complete computation trace</h2>
+              <p>Enter words, build a vocabulary, and inspect the vectors, formulas and every arithmetic step computed in Python.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft"><span class="tag-dot"></span>Computed in Python</span>
+            <span class="badge-soft badge-neutral">Max 30 words</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="ohWords">Your vocabulary <span class="optional">single words separated by commas, spaces or new lines</span></label>
+          <input type="text" class="form-control" id="ohWords" name="words" autocomplete="off" spellcheck="false" maxlength="400" placeholder="Apple, Mango, Banana, Orange" aria-describedby="ohWordsHelp">
+          <div class="form-text" id="ohWordsHelp">Words are lower-cased, duplicates are removed, and the vocabulary keeps first-appearance order. Letters, apostrophes and hyphens are allowed inside a word.</div>
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="ohRunBtn">{{ icon('play') }} Encode &amp; derive</button>
+            <button type="button" class="btn btn-outline-soft" id="ohResetBtn">{{ icon('refresh') }} Reset example</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-soft" id="ohCsvBtn">{{ icon('download') }} Download CSV</button>
+          </div>
+          <div id="ohResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>One-hot encoding solves <strong>identity</strong>, not meaning. For different words x<sup>(i)</sup> · x<sup>(j)</sup> = 0 and cos = 0 always, so <em>apple</em>–<em>mango</em> and <em>apple</em>–<em>bicycle</em> are equally far apart.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Do not look for a training or estimation step here: one-hot encoding is a fixed lookup table. The “learning” in NLP starts later with models such as Word2Vec, which <em>estimate</em> dense vectors by optimising a prediction objective.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Complexity &amp; next step</h3>
+      <p>Dense storage is O(V²) for all V vectors and O(V) per vector; sparse storage keeps one index per word, O(V) total. Embeddings replace this quadratic table with a fixed-dimension dense vector learned from context.</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/one_hot.js') }}"></script>
+{% endblock %}

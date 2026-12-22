@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Teacher Mode{% endblock %}
+{% block breadcrumb %}Teacher Mode{% endblock %}
+
+{% block content %}
+<div class="module-page accent-rose">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Classroom · Instructor guide</div>
+      <h1 class="page-title">Teacher Mode</h1>
+      <p class="page-lead">Everything you need to teach Week 11 with confidence: learning objectives, teaching notes for all 10 modules, classroom questions with expected answers, misconceptions, discussions and bonus questions.</p>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('presentation_page') }}">{{ icon('presentation') }} Open Presentation Mode</a>
+    </div>
+  </header>
+
+  <div class="teacher-layout">
+    <aside class="nlp-card teacher-nav-card">
+      <div class="tn-head">
+        <span class="kicker">Lesson guide</span>
+        <h2>Week 11 modules</h2>
+      </div>
+      <div class="teacher-nav-list" role="tablist" aria-label="Teacher guide sections">
+        <button type="button" class="teacher-tab active" data-teacher-id="overview">
+          <span class="tt-num">{{ icon('compass') }}</span><span class="tt-text"><strong>Course overview</strong><small>Objectives, 90-min plan &amp; assessment</small></span>
+        </button>
+        {% for m in modules %}
+        <button type="button" class="teacher-tab accent-{{ m.accent }}" data-teacher-id="{{ m.id }}">
+          <span class="tt-num">{{ '%02d' % m.number }}</span><span class="tt-text"><strong>{{ m.title }}</strong><small>{{ m.duration }} · {{ m.tag }}</small></span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="tn-foot">
+        <span class="badge-soft accent-rose">{{ icon('presentation') }} {{ slide_count }} projector slides</span>
+        <p class="small-note">Presentation tips: <kbd>←</kbd> <kbd>→</kbd> navigate, <kbd>F</kbd> fullscreen, <kbd>N</kbd> speaker notes, <kbd>O</kbd> slide overview.</p>
+      </div>
+    </aside>
+
+    <div id="teacherDetail" class="teacher-detail" aria-live="polite">
+      <div class="nlp-card"><div class="loading-box"><div class="loading-spinner"></div><strong>Loading the instructor guide…</strong><span>Reading learning objectives and teaching notes.</span></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/teacher.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Projector-ready presentation mode for NLP Learning Lab — Week 11: Words Have Meaning.">
+  <title>Presentation Mode · NLP Learning Lab</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nlp-lab-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+</head>
+<body class="presentation-body">
+<div id="presentationApp" class="presentation-app" aria-live="polite">
+  <div class="pres-loading">
+    <div class="loading-spinner"></div>
+    <strong>Loading the presentation…</strong>
+    <span>24 projector-ready slides for Week 11.</span>
+  </div>
+</div>
+<script id="pres-icons" type="application/json">{{ icons|tojson }}</script>
+<script src="{{ url_for('static', filename='js/pages/presentation.js') }}"></script>
+</body>
+</html>

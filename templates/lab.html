@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Practical Lab{% endblock %}
+{% block breadcrumb %}Practical Lab{% endblock %}
+
+{% block content %}
+<div class="module-page accent-amber">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Practice &amp; apply · Week 11</div>
+      <h1 class="page-title">Practical Lab</h1>
+      <p class="page-lead">Bring your own English sentences. Run the Week 11 methods on your text, from count vectors and contexts to GloVe similarity and analogies.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill is-active">{{ icon('flask') }}<span>8 tracked lab tasks</span></span>
+    </div>
+  </header>
+
+  <div class="lab-layout">
+    <aside class="lab-side">
+      <section class="nlp-card lab-corpus-card">
+        <div class="card-head">
+          <div class="card-head-main">
+            <span class="icon-tile">{{ icon('edit') }}</span>
+            <div><h2>Your corpus</h2><p>One sentence per line · max 12 lines</p></div>
+          </div>
+        </div>
+        <label class="form-label visually-hidden" for="labCorpus">Lab corpus</label>
+        <textarea class="form-control" id="labCorpus" rows="10" maxlength="6000" spellcheck="false" aria-describedby="labCorpusHelp"></textarea>
+        <div class="form-text" id="labCorpusHelp">Try your own topic: campus life, a hospital, banking, cricket, food, or a story about your day. Short, clear sentences work best.</div>
+        <div class="chip-row" id="labSampleChips" style="margin-top:10px;" aria-label="Sample corpora"></div>
+        <div class="lab-actions">
+          <button type="button" class="btn btn-primary" id="labApplyBtn" style="flex:1 1 auto;">{{ icon('check') }} Use this text in the lab</button>
+        </div>
+        <div class="lab-corpus-status" id="labCorpusStatus" aria-live="polite"></div>
+      </section>
+
+      <section class="nlp-card">
+        <div class="lab-check-head">
+          <div><span class="kicker">Your progress</span><h3>Lab checklist</h3></div>
+          <span class="badge-soft badge-amber" id="labChecklistProgress">0 / 8</span>
+        </div>
+        <div class="bar-track" style="margin-bottom:11px;"><div class="bar-fill" id="labChecklistBar" style="width:0%"></div></div>
+        <ul class="lab-checklist" id="labChecklist">
+          {% for task in lab_tasks %}
+          <li data-lab-task="{{ task.id }}">
+            <span class="lc-icon">{{ icon('circle') }}</span>
+            <div><strong>{{ task.title }}</strong><small>{{ task.description }}</small></div>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <section class="nlp-card lab-model-card">
+        <div class="lab-check-head">
+          <div><span class="kicker">Pretrained model</span><h3>GloVe status</h3></div>
+          <span class="status-dot" id="labModelDot"></span>
+        </div>
+        <p class="small-note" id="labModelText">Not loaded yet. Embedding tools load it once when you use them.</p>
+        <button type="button" class="btn btn-soft btn-sm" id="labModelLoadBtn" style="margin-top:9px;">{{ icon('download') }} Load GloVe model</button>
+      </section>
+    </aside>
+
+    <div class="lab-main">
+      <section class="nlp-card lab-workbench">
+        <div class="lab-tabs" role="tablist" aria-label="Practical lab tools">
+          <button type="button" class="lab-tab active" role="tab" id="lab-tab-count_vectors" aria-selected="true" aria-controls="lab-panel-count_vectors" data-lab-tab="count_vectors">{{ icon('rows') }} Count Vectors</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-contexts" aria-selected="false" aria-controls="lab-panel-contexts" data-lab-tab="contexts" tabindex="-1">{{ icon('network') }} Word Contexts</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-cooccurrence" aria-selected="false" aria-controls="lab-panel-cooccurrence" data-lab-tab="cooccurrence" tabindex="-1">{{ icon('grid') }} Co-occurrence</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-embeddings" aria-selected="false" aria-controls="lab-panel-embeddings" data-lab-tab="embeddings" tabindex="-1">{{ icon('layers') }} Embeddings</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-similar_words" aria-selected="false" aria-controls="lab-panel-similar_words" data-lab-tab="similar_words" tabindex="-1">{{ icon('target') }} Similar Words</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-analogies" aria-selected="false" aria-controls="lab-panel-analogies" data-lab-tab="analogies" tabindex="-1">{{ icon('calculator') }} Analogies</button>
+          <button type="button" class="lab-tab" role="tab" id="lab-tab-compare_similarity" aria-selected="false" aria-controls="lab-panel-compare_similarity" data-lab-tab="compare_similarity" tabindex="-1">{{ icon('compare') }} Compare Words</button>
+        </div>
+
+        <div class="lab-panels">
+          <!-- Count Vectors -->
+          <div class="lab-panel" id="lab-panel-count_vectors" role="tabpanel" aria-labelledby="lab-tab-count_vectors" data-lab-panel="count_vectors">
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 1 · scikit-learn</span><h3>Generate Count Vectors</h3><p>Run <code>CountVectorizer</code> on your active corpus: vocabulary, word frequencies, document-term matrix and sparse vectors per sentence.</p></div>
+              <button type="button" class="btn btn-primary" id="labBowBtn">{{ icon('play') }} Generate Count Vectors</button>
+            </div>
+            <div id="labBowResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Word Contexts -->
+          <div class="lab-panel" id="lab-panel-contexts" role="tabpanel" aria-labelledby="lab-tab-contexts" data-lab-panel="contexts" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 2 · Distributional hypothesis</span><h3>Explore Word Contexts</h3><p>Pick a content word from your corpus and see the words that keep it company.</p></div>
+            </div>
+            <div class="lab-tool-row">
+              <div class="field-group"><label class="form-label" for="labCtxTarget">Target word</label><select class="form-select" id="labCtxTarget"></select></div>
+              <div class="field-group"><label class="form-label" for="labCtxWindow">Context window</label><select class="form-select" id="labCtxWindow"><option value="2">2 each side</option><option value="3" selected>3 each side</option><option value="4">4 each side</option><option value="5">5 each side</option></select></div>
+              <button type="button" class="btn btn-primary" id="labCtxBtn">{{ icon('play') }} Explore contexts</button>
+            </div>
+            <div id="labCtxResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Co-occurrence -->
+          <div class="lab-panel" id="lab-panel-cooccurrence" role="tabpanel" aria-labelledby="lab-tab-cooccurrence" data-lab-panel="cooccurrence" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 3 · GloVe intuition</span><h3>Co-occurrence Counts</h3><p>Count how often words appear within a window of each other. This builds a raw count matrix, not a trained embedding.</p></div>
+            </div>
+            <div class="lab-tool-row">
+              <div class="field-group"><label class="form-label" for="labCoWindow">Context window</label><select class="form-select" id="labCoWindow"><option value="1">1 word each side</option><option value="2" selected>2 words each side</option><option value="3">3 words each side</option><option value="4">4 words each side</option><option value="5">5 words each side</option></select></div>
+              <div class="field-group lab-inline-check"><div class="form-check"><input class="form-check-input" type="checkbox" id="labCoStop"><label class="form-check-label" for="labCoStop">Ignore common stop words</label></div></div>
+              <button type="button" class="btn btn-primary" id="labCoBtn">{{ icon('play') }} Build co-occurrence matrix</button>
+            </div>
+            <div id="labCoResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Embeddings -->
+          <div class="lab-panel" id="lab-panel-embeddings" role="tabpanel" aria-labelledby="lab-tab-embeddings" data-lab-panel="embeddings" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 4 · Pretrained GloVe</span><h3>Load Embeddings &amp; Inspect a Vector</h3><p>Load <code>glove-wiki-gigaword-50</code> once, then inspect any word's 50 learned numbers and nearest neighbours.</p></div>
+            </div>
+            <div class="inline-alert measured" id="labEmbBanner" style="margin-bottom:12px;">{{ icon('layers') }}<div id="labEmbBannerText">Pretrained model not loaded yet. Loading it here also completes the “Load pretrained embeddings” checklist task.</div></div>
+            <div class="lab-tool-row">
+              <div class="field-group"><label class="form-label" for="labEmbWord">Word to inspect</label><input type="text" class="form-control" id="labEmbWord" value="student" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <button type="button" class="btn btn-soft" id="labEmbLoadBtn">{{ icon('download') }} Load GloVe</button>
+              <button type="button" class="btn btn-primary" id="labEmbBtn">{{ icon('search') }} Inspect vector</button>
+            </div>
+            <div id="labEmbResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Similar Words -->
+          <div class="lab-panel" id="lab-panel-similar_words" role="tabpanel" aria-labelledby="lab-tab-similar_words" data-lab-panel="similar_words" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 5 · Nearest neighbours</span><h3>Find Similar Words</h3><p>Rank the top 5 or 10 nearest words in pretrained GloVe by cosine similarity.</p></div>
+            </div>
+            <div class="lab-tool-row">
+              <div class="field-group"><label class="form-label" for="labSimWord">Query word</label><input type="text" class="form-control" id="labSimWord" value="doctor" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <div class="field-group"><label class="form-label" for="labSimTop">How many?</label><select class="form-select" id="labSimTop"><option value="5" selected>Top 5</option><option value="10">Top 10</option></select></div>
+              <button type="button" class="btn btn-primary" id="labSimBtn">{{ icon('search') }} Find similar words</button>
+            </div>
+            <div id="labSimResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Analogies -->
+          <div class="lab-panel" id="lab-panel-analogies" role="tabpanel" aria-labelledby="lab-tab-analogies" data-lab-panel="analogies" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 6 · Vector arithmetic</span><h3>Perform an Analogy</h3><p>Add two positive words, subtract one negative word, and inspect the five nearest results.</p></div>
+            </div>
+            <div class="analogy-inputs lab-analogy-inputs">
+              <div class="analogy-field pos"><label class="form-label" for="labAnaPos1"><span class="ana-op">+</span> Positive 1</label><input type="text" class="form-control" id="labAnaPos1" value="king" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <span class="analogy-join plus" aria-hidden="true">+</span>
+              <div class="analogy-field pos"><label class="form-label" for="labAnaPos2"><span class="ana-op">+</span> Positive 2</label><input type="text" class="form-control" id="labAnaPos2" value="woman" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <span class="analogy-join minus" aria-hidden="true">−</span>
+              <div class="analogy-field neg"><label class="form-label" for="labAnaNeg"><span class="ana-op">−</span> Negative</label><input type="text" class="form-control" id="labAnaNeg" value="man" maxlength="40" autocomplete="off" spellcheck="false"></div>
+            </div>
+            <div class="lab-actions">
+              <button type="button" class="btn btn-primary" id="labAnaBtn">{{ icon('play') }} Calculate analogy</button>
+              <span class="small-note">Try: doctor + school − hospital</span>
+            </div>
+            <div id="labAnaResult" class="result-shell" aria-live="polite"></div>
+          </div>
+
+          <!-- Compare Words -->
+          <div class="lab-panel" id="lab-panel-compare_similarity" role="tabpanel" aria-labelledby="lab-tab-compare_similarity" data-lab-panel="compare_similarity" hidden>
+            <div class="lab-panel-head">
+              <div><span class="kicker">Tool 7 · Cosine formula</span><h3>Compare Word Similarity</h3><p>Compute cosine similarity between two words with NumPy and see the formula's numbers.</p></div>
+            </div>
+            <div class="lab-tool-row">
+              <div class="field-group"><label class="form-label" for="labCmpA">Word A</label><input type="text" class="form-control" id="labCmpA" value="doctor" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <div class="field-group"><label class="form-label" for="labCmpB">Word B</label><input type="text" class="form-control" id="labCmpB" value="nurse" maxlength="40" autocomplete="off" spellcheck="false"></div>
+              <button type="button" class="btn btn-primary" id="labCmpBtn">{{ icon('compare') }} Compare words</button>
+            </div>
+            <div id="labCmpResult" class="result-shell" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/lab.js') }}"></script>
+{% endblock %}

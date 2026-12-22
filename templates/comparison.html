@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Comparison Table{% endblock %}
+{% block breadcrumb %}Comparison Table{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div class="page-head-main">
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Week 11 · Reference</div>
+    <h1 class="page-title">Comparison Table</h1>
+    <p class="page-lead">Five ways to represent words, compared across eight dimensions — so you can choose the right tool and explain its trade-offs.</p>
+  </div>
+  <div class="page-head-actions">
+    <a class="btn btn-outline-soft" href="{{ url_for('lab_page') }}">{{ icon('flask') }} Try them in the lab</a>
+    <a class="btn btn-primary" href="{{ url_for('quiz_page') }}">{{ icon('quiz') }} Test your understanding</a>
+  </div>
+</header>
+
+<div class="method-strip">
+  {% for method in methods %}
+  <div class="method-tile accent-{{ method.accent }}">
+    <span class="icon-tile sm">{{ icon(method.icon) }}</span>
+    <div><strong>{{ method.title }}</strong><small>{{ method.tagline }}</small></div>
+  </div>
+  {% endfor %}
+</div>
+
+<section class="nlp-card comparison-section" aria-labelledby="compare-main-title">
+  <div class="section-head">
+    <div>
+      <span class="kicker">Side by side</span>
+      <h2 id="compare-main-title">Which representation should you use?</h2>
+      <p>Scroll horizontally on smaller screens. The first column stays visible while you compare.</p>
+    </div>
+    <span class="badge-soft accent-indigo">{{ icon('table') }} 5 methods × 8 dimensions</span>
+  </div>
+  <div class="comparison-table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th class="dim-head">Dimension</th>
+          {% for method in methods %}
+          <th class="method-head accent-{{ method.accent }}">
+            <span class="mh-icon">{{ icon(method.icon) }}</span>
+            <span class="mh-text"><strong>{{ method.title }}</strong><small>{{ method.tagline }}</small></span>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for dim in dimensions %}
+        <tr>
+          <th scope="row" class="dim-cell">
+            <span class="dim-icon">{{ icon(dim.icon) }}</span>
+            <span>{{ dim.label }}</span>
+          </th>
+          {% for method in methods %}
+          <td>{{ dim['values'][method.id] }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="callout info" style="margin-top:14px;">{{ icon('info') }}<div><span class="callout-title">WordNet is different in kind</span>One-Hot, BoW, Word2Vec and GloVe are vector representations. WordNet is a curated graph of word senses and relations, not a learned vector — the table includes it because it is a major source of lexical knowledge in NLP.</div></div>
+</section>
+
+<section class="nlp-card quick-match-section" aria-labelledby="qm-title">
+  <div class="section-head">
+    <div>
+      <span class="kicker">Quick practice</span>
+      <h2 id="qm-title">Which representation fits?</h2>
+      <p>Read the scenario and choose the best starting point. Immediate feedback explains why.</p>
+    </div>
+    <span class="badge-soft accent-teal" id="qmProgress">1 of 5</span>
+  </div>
+  <div id="quickMatch" class="quick-match-box" aria-live="polite"></div>
+</section>
+
+<div class="insight-grid">
+  <article class="takeaway-card">
+    <h3>{{ icon('layers') }} Sparse vs dense</h3>
+    <p>One-hot and bag-of-words vectors grow with the vocabulary and are mostly zeros. Word2Vec and GloVe compress meaning into a small number of learned, dense dimensions.</p>
+  </article>
+  <article class="takeaway-card">
+    <h3>{{ icon('cpu') }} Counts vs prediction</h3>
+    <p>CountVectorizer and GloVe's starting matrix are count-based. Word2Vec learns vectors by predicting words. GloVe bridges both: global counts plus an optimisation objective.</p>
+  </article>
+  <article class="takeaway-card">
+    <h3>{{ icon('book') }} Statistical vs curated</h3>
+    <p>Word2Vec and GloVe learn graded similarity from usage but give no definitions or antonyms. WordNet states relations explicitly, sense by sense, but has no continuous usage score.</p>
+  </article>
+</div>
+
+<script id="comparison-data" type="application/json">{{ {'methods': methods, 'quick_matches': quick_matches}|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/comparison.js') }}"></script>
+{% endblock %}

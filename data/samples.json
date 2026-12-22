@@ -1,0 +1,135 @@
+{
+  "one_hot_words": ["Apple", "Mango", "Banana", "Orange"],
+  "bag_of_words": [
+    "I love Pakistan.",
+    "I love Karachi.",
+    "I love learning NLP."
+  ],
+  "distributional": [
+    "The doctor treats patients in the hospital.",
+    "The doctor examines patients.",
+    "The nurse works in the hospital.",
+    "The teacher teaches students.",
+    "The teacher works in a school."
+  ],
+  "distributional_suggested_targets": ["doctor", "nurse", "teacher"],
+  "glove": [
+    "I like apple juice.",
+    "I drink apple juice.",
+    "I like mango juice.",
+    "I drink mango juice."
+  ],
+  "glove_words": ["apple", "mango", "drink", "juice"],
+  "embeddings_word": "student",
+  "embeddings_chips": ["student", "doctor", "mango", "karachi", "cricket", "bank", "university", "hospital"],
+  "similarity_word": "doctor",
+  "similarity_compare": "nurse",
+  "similarity_chips": ["doctor", "mango", "karachi", "university", "cricket", "bank", "teacher"],
+  "analogy_examples": [
+    {
+      "id": "king-queen",
+      "label": "King − Man + Woman",
+      "positive1": "king",
+      "positive2": "woman",
+      "negative": "man",
+      "expected": "queen",
+      "note": "The classic textbook analogy."
+    },
+    {
+      "id": "doctor-teacher",
+      "label": "Doctor − Hospital + School",
+      "positive1": "doctor",
+      "positive2": "school",
+      "negative": "hospital",
+      "expected": "teacher",
+      "note": "A classroom-themed analogy about workplaces."
+    },
+    {
+      "id": "queen-king",
+      "label": "Queen − Woman + Man",
+      "positive1": "queen",
+      "positive2": "man",
+      "negative": "woman",
+      "expected": "king",
+      "note": "Reverse the gender direction of the classic analogy."
+    }
+  ],
+  "word2vec_corpus": [
+    "the doctor works in the hospital",
+    "the doctor treats the patients",
+    "the doctor examines the patients",
+    "the nurse works in the hospital",
+    "the nurse cares for the patients",
+    "the nurse helps the doctor",
+    "the teacher teaches the students",
+    "the teacher works in the school",
+    "the teacher helps the students",
+    "the student studies at the university",
+    "the student learns from the teacher",
+    "the student reads books in the library",
+    "the engineer works at the company",
+    "the engineer builds the software",
+    "the engineer writes the code",
+    "the bank gives a loan to the company",
+    "the bank keeps the money safe",
+    "the customer visits the bank",
+    "the farmer grows wheat in the field",
+    "the farmer sells fresh fruit in the market",
+    "the farmer grows mangoes and apples",
+    "the fruit seller sells mangoes and apples",
+    "the customer buys fresh fruit from the seller",
+    "the student drinks tea in the cafeteria",
+    "the teacher drinks tea with the student",
+    "the doctor drinks tea after work",
+    "the university is in lahore",
+    "the hospital is in karachi",
+    "the bank is in islamabad",
+    "the cricket team plays a match in the stadium",
+    "the student plays cricket with friends",
+    "the teacher watches the cricket match",
+    "the doctor reads the newspaper every morning",
+    "the nurse reads the newspaper at home",
+    "the engineer reads the newspaper at work",
+    "the bank gives the student a loan",
+    "the university gives the student a scholarship",
+    "the hospital gives the doctor a job",
+    "the school gives the teacher a job",
+    "the company gives the engineer a job",
+    "the patients thank the doctor and the nurse",
+    "the students thank the teacher",
+    "the customer thanks the bank clerk",
+    "the mango is a sweet fruit",
+    "the apple is a sweet fruit",
+    "the doctor and the nurse work together",
+    "the teacher and the student study together"
+  ],
+  "bias_professions": [
+    "doctor", "nurse", "teacher", "engineer", "scientist", "secretary",
+    "maid", "driver", "pilot", "soldier", "homemaker", "receptionist",
+    "programmer", "librarian", "manager", "clerk"
+  ],
+  "bias_default_professions": [
+    "doctor", "nurse", "teacher", "engineer", "scientist", "secretary", "homemaker"
+  ],
+  "bias_representation_words": [
+    "biryani", "karahi", "nihari", "haleem", "chapati", "rickshaw", "qawwali", "cricket"
+  ],
+  "knn_default": {"x": 3.0, "y": 3.0, "k": 3},
+  "lab_corpora": [
+    {
+      "id": "pakistan_campus",
+      "label": "Pakistan campus life",
+      "text": "The student studies at the university in Lahore.\nThe teacher teaches the student in the classroom.\nThe student loves learning natural language processing.\nThe university library has many books and computers.\nThe students drink tea in the cafeteria.\nThe teacher gives the students a project."
+    },
+    {
+      "id": "fruits_market",
+      "label": "Fruit market",
+      "text": "I like apple juice.\nI drink mango juice.\nThe fruit market sells fresh mangoes and apples.\nMangoes grow in Pakistan.\nApple juice is sweet.\nThe fruit seller sells bananas and oranges."
+    },
+    {
+      "id": "city_hospital",
+      "label": "City hospital",
+      "text": "The doctor treats patients in the hospital.\nThe nurse cares for patients in the hospital.\nThe doctor examines patients every morning.\nThe hospital has a modern laboratory.\nThe pharmacist gives medicine to the patients.\nThe ambulance brings patients to the hospital."
+    }
+  ]
+}

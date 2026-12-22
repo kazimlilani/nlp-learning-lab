@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Word2Vec{% endblock %}
+{% block breadcrumb %}Module 05 · Word2Vec{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 05 · {{ module.tag }}</div>
+      <h1 class="page-title">Word2Vec</h1>
+      <p class="page-lead">Learn word vectors by predicting words from words. Compare <strong>CBOW</strong> and <strong>Skip-Gram</strong>, then train a tiny model in Python with Gensim.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="word2vec">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>Word2Vec</strong> is a family of shallow neural models that learn dense word vectors as a side effect of predicting words inside a sliding context window.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Two different training architectures</span>
+          <div class="formula-text"><span class="plus">CBOW</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: context words → target word<br><span class="plus">Skip-Gram</span> : target word → context words</div>
+          <div class="formula-sub">CBOW is “many in, one out”. Skip-Gram is “one in, many out”.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>CBOW vs Skip-Gram</h3>
+        <div class="mini-arch-list">
+          <div class="mini-arch">
+            <span class="badge-soft">CBOW</span>
+            <p><strong>Continuous Bag of Words.</strong> Context words are the inputs; the target word is predicted. Example: <em>The, cat, is, drinking → milk</em>.</p>
+          </div>
+          <div class="mini-arch">
+            <span class="badge-soft">Skip-Gram</span>
+            <p><strong>Input is one target word.</strong> The model predicts surrounding context words. Example: <em>Doctor → Hospital, Patients, Medicine, Treatment</em>.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="callout tip">
+        {{ icon('bulb') }}
+        <div><span class="callout-title">Predict the difference</span>After training the sample corpus, switch the architecture and retrain. Do the neighbours of <strong>doctor</strong> change? Why might a 47-sentence corpus give unstable scores?</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="w2v-diagram-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('cpu') }}</span>
+            <div>
+              <h2 id="w2v-diagram-title">Architecture explorer</h2>
+              <p>Switch between the two Word2Vec training tasks and step through each layer.</p>
+            </div>
+          </div>
+          <div class="btn-group-soft" role="group" aria-label="Choose Word2Vec architecture">
+            <button type="button" class="btn active" id="w2vModeCbow" data-w2v-mode="cbow">CBOW</button>
+            <button type="button" class="btn" id="w2vModeSkip" data-w2v-mode="skipgram">Skip-Gram</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="w2v-step-row">
+            <span class="small-note">Highlight a layer:</span>
+            <div class="btn-group-soft" role="group" aria-label="Highlight a layer">
+              <button type="button" class="btn active" data-w2v-step="all">Whole model</button>
+              <button type="button" class="btn" data-w2v-step="inputs">1 · Inputs</button>
+              <button type="button" class="btn" data-w2v-step="projection">2 · Projection</button>
+              <button type="button" class="btn" data-w2v-step="outputs">3 · Outputs</button>
+            </div>
+          </div>
+          <div id="w2vDiagram" class="w2v-diagram-wrap" aria-live="polite"></div>
+          <div id="w2vDiagramCaption" class="w2v-caption"></div>
+          <div class="w2v-compare-grid">
+            <div class="compare-mini">
+              <h4><span class="badge-soft">CBOW</span> Context → Target</h4>
+              <ul>
+                <li>Input: several context words around the target</li>
+                <li>Output: one predicted centre (target) word</li>
+                <li>Several context vectors are combined before prediction</li>
+                <li>Usually faster to train; tends to smooth over context</li>
+              </ul>
+            </div>
+            <div class="compare-mini">
+              <h4><span class="badge-soft">Skip-Gram</span> Target → Context</h4>
+              <ul>
+                <li>Input: one target (centre) word</li>
+                <li>Output: predicts each context word separately</li>
+                <li>One target creates several prediction tasks</li>
+                <li>Works well for rare words, but is slower on large corpora</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="nlp-card lab-card" aria-labelledby="w2v-train-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('zap') }}</span>
+            <div>
+              <h2 id="w2v-train-title">Train a tiny Word2Vec model</h2>
+              <p>Gensim trains from scratch on the editable corpus below, right inside this request.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft"><span class="tag-dot"></span>Gensim Word2Vec</span>
+            <span class="badge-soft badge-amber">Classroom-scale corpus</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="w2vCorpus">Training corpus <span class="optional">one sentence per line · 3–80 lines · under 5000 words</span></label>
+          <textarea class="form-control" id="w2vCorpus" rows="7" maxlength="20000" spellcheck="false" aria-describedby="w2vCorpusHelp"></textarea>
+          <div class="form-text" id="w2vCorpusHelp">Edit the sentences freely. Lower-case the text and repeat patterns if you want words to appear in similar contexts.</div>
+
+          <div class="w2v-settings-grid">
+            <div class="field-group">
+              <label class="form-label" for="w2vArch">Architecture</label>
+              <select class="form-select" id="w2vArch">
+                <option value="skipgram" selected>Skip-Gram (target → context)</option>
+                <option value="cbow">CBOW (context → target)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="form-label" for="w2vDims">Vector dimensions</label>
+              <select class="form-select" id="w2vDims">
+                <option value="20">20</option>
+                <option value="40" selected>40</option>
+                <option value="60">60</option>
+                <option value="80">80</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="form-label" for="w2vWindow">Context window</label>
+              <select class="form-select" id="w2vWindow">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="form-label" for="w2vEpochs">Training epochs</label>
+              <select class="form-select" id="w2vEpochs">
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="150" selected>150</option>
+                <option value="250">250</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="form-label" for="w2vFocus">Focus word <span class="optional">must be in corpus</span></label>
+              <input type="text" class="form-control" id="w2vFocus" value="doctor" maxlength="40" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="w2vTrainBtn">{{ icon('play') }} Train Word2Vec</button>
+            <button type="button" class="btn btn-outline-soft" id="w2vResetBtn">{{ icon('refresh') }} Reset sample &amp; settings</button>
+            <span class="spacer"></span>
+            <span class="small-note">Deterministic seed · workers = 1</span>
+          </div>
+
+          <div id="w2vTrainResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Word2Vec learns vectors through a prediction task. <strong>CBOW</strong> predicts one target from its context; <strong>Skip-Gram</strong> predicts context words from one target. The vectors are a by-product of training.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>A 47-line corpus is a microscope, not a dictionary. Scores can be very high for loosely related words and can change with architecture, epochs or window size. Real models learn from billions of words.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} Compare the architectures</h3>
+      <p>Set the same corpus, dimensions, window and epochs, train with Skip-Gram, then retrain with CBOW. Record how the neighbours of <em>doctor</em>, <em>hospital</em> and <em>mango</em> change.</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/word2vec.js') }}"></script>
+{% endblock %}

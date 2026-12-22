@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NLP Learning Lab — Week 11: Words Have Meaning. Interactive, Python-powered lessons on one-hot encoding, bag of words, distributional semantics, Word2Vec, GloVe, bias, WordNet and similarity.">
+  <title>{% block title %}{{ page_title or 'NLP Learning Lab' }}{% endblock %} · NLP Learning Lab</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nlp-lab-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% from 'partials/icons.html' import icon with context %}
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+{% include 'partials/sidebar.html' %}
+<div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+<div class="app-main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">{{ icon('menu') }}</button>
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ url_for('dashboard') }}" class="crumb-home">{{ icon('home') }}<span>NLP Learning Lab</span></a>
+        <span class="crumb-sep">{{ icon('chevron-right') }}</span>
+        <span class="crumb-current">{% block breadcrumb %}{{ page_title }}{% endblock %}</span>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <span class="model-pill" id="modelPill" data-state="not_loaded" title="Pretrained GloVe model status">
+        <span class="status-dot"></span><span class="model-pill-text">GloVe on demand</span>
+      </span>
+      <a class="topbar-link d-none d-md-inline-flex" href="{{ url_for('teacher_page') }}">
+        {{ icon('graduation') }}<span>Teacher Mode</span>
+      </a>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch between light and dark mode" title="Switch light / dark mode">
+        <span class="theme-icon theme-icon-sun">{{ icon('sun') }}</span>
+        <span class="theme-icon theme-icon-moon">{{ icon('moon') }}</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-content {% block page_class %}{% endblock %}" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <span>{{ app_name }} · {{ week_label }} · {{ app_tagline }}</span>
+    <span class="footer-tech">Flask · scikit-learn · Gensim · NLTK · NumPy — all results computed by Python.</span>
+  </footer>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+<script id="nlp-icons" type="application/json">{{ icons|tojson }}</script>
+<script id="nlp-samples" type="application/json">{{ samples|tojson }}</script>
+<script id="nlp-progress" type="application/json">{{ initial_progress|tojson }}</script>
+<script id="nlp-model" type="application/json">{{ initial_model|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

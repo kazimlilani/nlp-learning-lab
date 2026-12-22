@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Knowledge Quiz{% endblock %}
+{% block breadcrumb %}Knowledge Quiz{% endblock %}
+
+{% block content %}
+<div class="module-page accent-violet">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Assessment · Week 11</div>
+      <h1 class="page-title">Knowledge Quiz</h1>
+      <p class="page-lead">20 randomised questions drawn from a 32-question bank. Every attempt covers all Week 11 topics, gives immediate feedback, and explains every answer.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" id="quizBestPill">{{ icon('trophy') }}<span id="quizBestPillText">No attempt yet</span></span>
+    </div>
+  </header>
+
+  <div class="quiz-layout">
+    <div id="quizApp" class="quiz-app" aria-live="polite">
+      <div class="nlp-card"><div class="loading-box"><div class="loading-spinner"></div><strong>Preparing the quiz…</strong></div></div>
+    </div>
+
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('info') }} How it works</h2>
+        <ul class="quiz-facts">
+          <li>{{ icon('list') }}<div><strong>{{ quiz_meta.quiz_size }} questions per attempt</strong><span>Randomly selected from {{ quiz_meta.bank_size }} questions in the bank.</span></div></li>
+          <li>{{ icon('layers') }}<div><strong>All {{ quiz_meta.topic_count }} topics covered</strong><span>Every attempt includes at least one question from each Week 11 topic.</span></div></li>
+          <li>{{ icon('zap') }}<div><strong>Immediate feedback</strong><span>See whether you were right and read why before moving on.</span></div></li>
+          <li>{{ icon('target') }}<div><strong>60% to pass</strong><span>Your best score this session is saved on the dashboard.</span></div></li>
+        </ul>
+      </section>
+
+      <section class="concept-card">
+        <h3>Topics covered</h3>
+        <div class="tag-row" style="margin-top:9px;">
+          {% for topic in quiz_meta.topics %}<span class="chip-static" style="font-size:.73rem;">{{ topic }}</span>{% endfor %}
+        </div>
+      </section>
+
+      <div class="callout tip">
+        {{ icon('bulb') }}
+        <div><span class="callout-title">Study tip</span>Questions you miss link back to a module. Revisit that module's demo, then retake the quiz — a fresh attempt draws a new random set of questions.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script id="quiz-meta" type="application/json">{{ quiz_meta|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/quiz.js') }}"></script>
+{% endblock %}

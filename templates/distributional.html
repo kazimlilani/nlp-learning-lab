@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Distributional Hypothesis{% endblock %}
+{% block breadcrumb %}Module 03 · Distributional Hypothesis{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 03 · {{ module.tag }}</div>
+      <h1 class="page-title">Distributional Hypothesis</h1>
+      <p class="page-lead">“You shall know a word by the company it keeps.” Explore the context words around a target and see why shared company suggests shared meaning.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="distributional">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          The <strong>distributional hypothesis</strong> says that words which appear in similar linguistic contexts tend to have similar meanings.
+          <div class="mt-2 small-note" style="color:inherit; opacity:.8;">— after J. R. Firth (1957)</div>
+        </div>
+        <p style="margin-top:12px;">Instead of asking a dictionary, we watch how words behave. A word's <strong>context profile</strong> is simply the multiset of words that appear near it.</p>
+      </section>
+
+      <section class="concept-card">
+        <h3>How Python reads the context</h3>
+        <ol class="step-list">
+          <li><span>Tokenize</span> each sentence and lower-case it.</li>
+          <li><span>Remove stop words</span> such as <em>the, in, is</em> — they appear everywhere.</li>
+          <li><span>Take a window</span> of up to 3 content words on each side of the target.</li>
+          <li><span>Count contexts</span> and compare profiles with cosine similarity.</li>
+        </ol>
+      </section>
+
+      <div class="callout tip">
+        {{ icon('bulb') }}
+        <div><span class="callout-title">Predict first</span>In the sample sentences, which word shares a context with both <strong>doctor</strong> and <strong>nurse</strong>? Run the demo and check.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="dist-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('network') }}</span>
+            <div>
+              <h2 id="dist-lab-title">Context Explorer</h2>
+              <p>Enter sentences, choose a target word, and inspect the company it keeps.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft"><span class="tag-dot"></span>Python context profiles</span>
+            <span class="badge-soft badge-neutral">Max 15 sentences</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="distSentences">Your sentences <span class="optional">one sentence per line</span></label>
+          <textarea class="form-control" id="distSentences" rows="5" maxlength="7400" spellcheck="false" placeholder="The doctor treats patients in the hospital.&#10;The nurse works in the hospital." aria-describedby="distHelp"></textarea>
+          <div class="form-text" id="distHelp">The sample text comes from a small hospital-and-school corpus. Edit it freely, then choose a target that still appears in the sentences.</div>
+
+          <div class="dist-controls">
+            <div class="field-group">
+              <label class="form-label" for="distTarget">Target word</label>
+              <select class="form-select" id="distTarget" aria-describedby="distTargetHelp"></select>
+              <div class="form-text" id="distTargetHelp">Only content words from your sentences are listed.</div>
+            </div>
+            <div class="field-group">
+              <label class="form-label" for="distWindow">Context window</label>
+              <select class="form-select" id="distWindow">
+                <option value="1">1 content word each side</option>
+                <option value="2">2 content words each side</option>
+                <option value="3" selected>3 content words each side</option>
+                <option value="4">4 content words each side</option>
+                <option value="5">5 content words each side</option>
+              </select>
+              <div class="form-text">Larger windows capture broader topics; smaller windows focus on close neighbours.</div>
+            </div>
+          </div>
+
+          <div class="chip-row" id="distTargetChips" aria-label="Suggested target words" style="margin-top:10px;"></div>
+
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="distRunBtn">{{ icon('play') }} Analyze contexts</button>
+            <button type="button" class="btn btn-outline-soft" id="distResetBtn">{{ icon('refresh') }} Reset example</button>
+          </div>
+          <div id="distResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Distributional similarity comes from <strong>shared contexts</strong>. Doctor and nurse both keep company with <em>hospital</em> and <em>patients</em>, which is evidence that their meanings are related.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Similar contexts do <strong>not</strong> mean exact synonyms. Opposites such as <em>hot</em> and <em>cold</em> often share contexts, and related roles like doctor/nurse are not interchangeable.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} From counts to vectors</h3>
+      <p>Here each word is described by raw context counts. Word2Vec and GloVe compress this same idea into short, dense vectors learned from huge amounts of text.</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/distributional.js') }}"></script>
+{% endblock %}

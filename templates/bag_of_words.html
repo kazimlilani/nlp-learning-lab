@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% from 'partials/icons.html' import icon with context %}
+{% block title %}Bag of Words{% endblock %}
+{% block breadcrumb %}Module 02 · Bag of Words{% endblock %}
+
+{% block content %}
+<div class="module-page accent-{{ module.accent }}">
+  <header class="page-head">
+    <div class="page-head-main">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Module 02 · {{ module.tag }}</div>
+      <h1 class="page-title">Bag of Words</h1>
+      <p class="page-lead">Turn whole sentences into word-count vectors with scikit-learn's <code>CountVectorizer</code> — and see exactly what counting keeps and loses.</p>
+    </div>
+    <div class="page-head-actions">
+      <span class="status-pill" data-complete-for="bag-of-words">{{ icon('circle') }}<span>Not completed yet</span></span>
+    </div>
+  </header>
+
+  <div class="module-layout">
+    <aside class="module-aside">
+      <section class="concept-card">
+        <h2>{{ icon('bulb') }} Concept in 60 seconds</h2>
+        <div class="definition-box">
+          <strong>Bag of Words (BoW)</strong> represents each document as a vector of word counts over a fixed vocabulary. It keeps <em>which words</em> appear and <em>how often</em>, but forgets their order.
+        </div>
+        <div class="formula-box" style="margin-top:14px;">
+          <span class="formula-label">Vocabulary = [i, karachi, learning, love, nlp, pakistan]</span>
+          <div class="formula-text">"I love Karachi."<br>= [1, 1, 0, 1, 0, 0]</div>
+          <div class="formula-sub">Six vocabulary words → six counts per sentence. Most of them are zero.</div>
+        </div>
+      </section>
+
+      <section class="concept-card">
+        <h3>What the "bag" throws away</h3>
+        <p><strong>Word order:</strong> "dog bites man" and "man bites dog" get the same counts.</p>
+        <p><strong>Meaning:</strong> "car" and "automobile" are separate columns; BoW does not know they are related.</p>
+        <p><strong>Unseen words:</strong> a word missing from the fitted vocabulary is simply ignored at transform time.</p>
+      </section>
+
+      <div class="callout info">
+        {{ icon('info') }}
+        <div><span class="callout-title">Sparse vectors</span>A vector is sparse when most entries are zero. <code>CountVectorizer</code> returns a scipy sparse matrix so it does not waste memory storing zeros.</div>
+      </div>
+    </aside>
+
+    <div class="module-main">
+      <section class="nlp-card lab-card" aria-labelledby="bow-lab-title">
+        <div class="lab-head">
+          <div class="lab-head-main">
+            <span class="icon-tile">{{ icon('rows') }}</span>
+            <div>
+              <h2 id="bow-lab-title">Count Vector Lab</h2>
+              <p>Enter one sentence per line. Python runs scikit-learn's CountVectorizer on your text.</p>
+            </div>
+          </div>
+          <div class="lab-head-badges">
+            <span class="badge-soft"><span class="tag-dot"></span>scikit-learn</span>
+            <span class="badge-soft badge-neutral">Max 12 lines</span>
+          </div>
+        </div>
+        <div class="lab-body">
+          <label class="form-label" for="bowSentences">Your sentences <span class="optional">one sentence per line</span></label>
+          <textarea class="form-control" id="bowSentences" rows="4" maxlength="6000" spellcheck="false" placeholder="I love Pakistan.&#10;I love Karachi.&#10;I love learning NLP." aria-describedby="bowHelp"></textarea>
+          <div class="form-text" id="bowHelp">Lower-casing and tokenisation are handled by CountVectorizer. Every letter-only word is counted, including short words such as "I".</div>
+          <div class="lab-actions">
+            <button type="button" class="btn btn-primary" id="bowRunBtn">{{ icon('play') }} Vectorize sentences</button>
+            <button type="button" class="btn btn-outline-soft" id="bowResetBtn">{{ icon('refresh') }} Reset example</button>
+            <span class="spacer"></span>
+            <span class="small-note">Example: Pakistan · Karachi · NLP</span>
+          </div>
+          <div id="bowResult" class="result-shell" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="nlp-card" style="margin-top:18px;" aria-labelledby="bow-compare-title">
+    <div class="section-head">
+      <div>
+        <span class="kicker">Compare</span>
+        <h2 id="bow-compare-title">One-Hot Encoding vs Bag of Words</h2>
+        <p>Both are sparse, human-designed count-style encodings. They answer different questions.</p>
+      </div>
+      <span class="badge-soft accent-orange">{{ icon('compare') }} Side by side</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table compare-basic-table">
+        <thead><tr><th>Aspect</th><th>One-Hot Encoding</th><th>Bag of Words / Count Vectors</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">What is encoded?</td><td>A single <strong>word</strong></td><td>A whole <strong>document</strong> or sentence</td></tr>
+          <tr><td class="strong">Vector length</td><td>Vocabulary size <em>V</em></td><td>Vocabulary size <em>V</em> (same columns for every document)</td></tr>
+          <tr><td class="strong">Entry values</td><td>Exactly one 1; all other entries 0</td><td>Non-negative counts (0, 1, 2, 3, …)</td></tr>
+          <tr><td class="strong">Word order</td><td>Not applicable — one word only</td><td>Ignored: counts only</td></tr>
+          <tr><td class="strong">Semantic similarity</td><td>None: every pair of different words has cosine similarity 0</td><td>Limited: sentences overlap when they share words, but synonyms still look unrelated</td></tr>
+          <tr><td class="strong">Typical use</td><td>Encoding a categorical word ID as model input</td><td>Text classification baselines, spam filtering, keyword search</td></tr>
+          <tr><td class="strong">Sparsity</td><td>Very high: 1 non-zero entry per word vector</td><td>High: each document uses only a small part of the vocabulary</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="bottom-grid">
+    <article class="takeaway-card">
+      <h3>{{ icon('target') }} Key takeaway</h3>
+      <p>Bag of Words turns variable-length text into fixed-length count vectors. It is simple, fast and surprisingly useful — but it knows nothing about grammar, order or meaning.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('alert') }} Common pitfall</h3>
+      <p>Two sentences with identical words in a different order get identical vectors. That is fine for keyword spotting, but risky for sentiment ("not good" vs "good") or anything order-sensitive.</p>
+    </article>
+    <article class="takeaway-card">
+      <h3>{{ icon('sparkles') }} The next step</h3>
+      <p>The distributional hypothesis asks a deeper question: instead of counting words inside one document, what can we learn from the words that surround each word?</p>
+    </article>
+  </div>
+
+  {% include 'partials/module_nav.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/bag_of_words.js') }}"></script>
+{% endblock %}
