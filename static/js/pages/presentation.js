@@ -239,7 +239,8 @@
       '<div class="pres-brand"><span class="pres-brand-mark">' + icon('presentation') + '</span><div><strong>NLP Learning Lab</strong><span>Week 11 · Words Have Meaning</span></div></div>' +
       '<div class="pres-progress-wrap" aria-hidden="true"><div class="pres-progress"><div class="pres-progress-bar" style="width:' + (((current + 1) / slides.length) * 100).toFixed(1) + '%;"></div></div><span>' + esc(slide.eyebrow || '') + '</span></div>' +
       '<div class="pres-controls">' +
-        '<button type="button" class="pres-icon-btn" id="presNotesBtn" aria-pressed="' + (showNotes ? 'true' : 'false') + '" title="Toggle speaker notes (N)" aria-label="Toggle speaker notes">' + icon('message') + '</button>' +
+        '<a class="pres-icon-btn" href="/static/slides/NLP_Learning_Lab_Week11_Slides.pdf" target="_blank" rel="noopener" title="Download PDF slides" aria-label="Download PDF slides">' + icon('download') + '</a>' +
+'<button type="button" class="pres-icon-btn" id="presNotesBtn" aria-pressed="' + (showNotes ? 'true' : 'false') + '" title="Toggle speaker notes (N)" aria-label="Toggle speaker notes">' + icon('message') + '</button>' +
         '<button type="button" class="pres-icon-btn" id="presOverviewBtn" title="Slide overview (O)" aria-label="Open slide overview">' + icon('grid-3') + '</button>' +
         '<button type="button" class="pres-icon-btn" id="presThemeBtn" title="Switch to ' + nextTheme + ' theme" aria-label="Switch light or dark theme">' + icon(nextTheme === 'dark' ? 'moon' : 'sun') + '</button>' +
         '<button type="button" class="pres-icon-btn" id="presFullBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">' + icon(isFull ? 'minimize' : 'maximize') + '</button>' +

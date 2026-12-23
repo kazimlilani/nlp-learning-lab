@@ -48,6 +48,22 @@ If port **5000** is already used by another program on the PC, the app automatic
 >
 > **Shortcut after setup:** you can also double-click `start_lab.bat` in the project folder. It uses the project's virtual environment directly and starts the server, printing the URL in its window. Keep that window open while using the app; close it to stop the server.
 
+### Present in class or to your team (web + PDF)
+
+Once the app is running, open the printed base URL (for example `http://127.0.0.1:5001` if port 5000 is busy). Every practical route is one click away:
+
+| Resource | URL | Notes |
+|---|---|---|
+| **PDF slide deck** | [`static/slides/NLP_Learning_Lab_Week11_Slides.pdf`](static/slides/NLP_Learning_Lab_Week11_Slides.pdf) (or `/static/slides/NLP_Learning_Lab_Week11_Slides.pdf` in the running app) | 26-slide, 16:9 print-ready deck covering the learning journey, all 10 modules, live practical URLs and QR codes. |
+| **Web Presentation Mode** | `/presentation` | 24 interactive projector slides with speaker notes, overview and answer reveal. |
+| **Practical Lab** | `/lab` | 8 tracked hands-on tasks on your own corpus. |
+| **Knowledge Quiz** | `/quiz` | 20 randomised questions from a 32-question bank. |
+| **Teacher Mode** | `/teacher` | Lesson guide and teaching notes for all 10 modules. |
+| **One-Hot practical demo** | `/one-hot` | Clickable formula cards and plain-English easy walkthrough. |
+
+> **Sharing with a remote team:** `127.0.0.1` only works on the computer running the app. Classmates or teammates on other devices should clone the repository and run it locally, or you can deploy it / open a tunnel and rebuild the PDF with your public base URL set:
+> `LAB_BASE_URL=https://your-public-url python scripts/export_slides_pdf.py` (requires `pip install playwright qrcode`, then `playwright install chromium`).
+
 ---
 
 ## 2. What the application includes
@@ -69,7 +85,8 @@ If port **5000** is already used by another program on the PC, the app automatic
 | **Practical Lab** | Bring your own corpus (or load one of three Pakistan-themed samples) and run all tools in one workbench: Count Vectors, Word Contexts, Co-occurrence Counts, Embeddings, Similar Words, Analogies and Compare Words. An 8-task checklist is tracked in the session and on the dashboard. |
 | **Knowledge Quiz** | 20 randomised questions per attempt drawn from a **32-question bank**; every attempt covers all 14 topics at least once. One question at a time, immediate feedback and explanations, live score, final percentage ring, grade, pass/fail (60% pass mark), per-topic breakdown, filterable review (all / incorrect only), restart with a new random set. |
 | **Teacher Mode** | Instructor overview (lesson plan, materials, assessment, teaching principles), full notes for every module: objective, big idea, simple definition, step-by-step explanation, classroom example with board notes, questions to ask students with revealable expected answers, common misconceptions (myth/reality), discussion questions, bonus question with answer, teaching tip and key takeaway. |
-| **Presentation Mode** | Standalone 24-slide projector deck (`/presentation`) with keyboard navigation, revealable expected answers, speaker notes (`N`), slide overview (`O`), fullscreen (`F`), dark/light theme toggle, deep links (`?module=one-hot`, `?slide=3`). |
+| **Presentation Mode** | Standalone 24-slide projector deck (`/presentation`) with keyboard navigation, revealable expected answers, speaker notes (`N`), slide overview (`O`), fullscreen (`F`), dark/light theme toggle, deep links (`?module=one-hot`, `?slide=3`), and a direct PDF download button. |
+| **PDF Slide Deck** | Print-ready **26-slide, 16:9 PDF** covering the full learning journey, every module with measured examples, live practical URLs and clickable links, repo QR codes, classroom flow, key takeaways and exit ticket. Downloadable at `/static/slides/NLP_Learning_Lab_Week11_Slides.pdf` and linked from Presentation Mode and Teacher Mode. |
 
 Every interactive result is computed by Python. Nothing is a static mock-up.
 
@@ -132,7 +149,12 @@ wordmeaning/
 │   ├── js/pages/*.js           # One script per page
 │   ├── fonts/                  # Local WOFF2 fonts (Sora, Plus Jakarta Sans, JetBrains Mono)
 │   ├── vendor/                 # Local Bootstrap 5.3.3 and Chart.js 4.4.7 (works offline)
+│   ├── slides/                 # NLP_Learning_Lab_Week11_Slides.pdf (26-slide deck)
 │   └── images/favicon.svg
+│
+├── scripts/
+│   ├── export_slides_pdf.py    # Rebuilds the PDF deck from HTML using Playwright (Chromium)
+│   └── slides_print.css        # Print/PDF stylesheet for the 1280 x 720 slides
 │
 ├── tests/test_api.py           # 29 backend/API tests (unittest)
 ├── instance/model_cache/       # Created locally: fast mmap cache of the pretrained vectors (git-ignored)
